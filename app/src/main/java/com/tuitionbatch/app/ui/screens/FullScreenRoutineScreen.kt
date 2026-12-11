@@ -347,6 +347,82 @@ fun FullScreenRoutineScreen(
                 }
             }
 
+            Spacer(modifier = Modifier.height(6.dp))
+
+            // Compact Day Summary & Quick Theme Strip
+            val liveCount = remember(dayBatches, currentTimeMillis, selectedDay) {
+                if (selectedDay != todayCalendarDay) 0
+                else dayBatches.count { calculateBatchStatus(it, currentTimeMillis) == BatchLiveStatus.LIVE_NOW }
+            }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = "${dayBatches.size} ${if (dayBatches.size == 1) "Class" else "Classes"}",
+                        style = MaterialTheme.typography.labelLarge.copy(
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = 12.5.sp
+                        ),
+                        color = themeConfig.textPrimary
+                    )
+                    if (liveCount > 0) {
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(themeConfig.liveGlowColor.copy(alpha = 0.18f))
+                                .border(0.8.dp, themeConfig.liveGlowColor.copy(alpha = 0.6f), RoundedCornerShape(8.dp))
+                                .padding(horizontal = 7.dp, vertical = 2.dp)
+                        ) {
+                            Text(
+                                text = "● $liveCount LIVE NOW",
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    letterSpacing = 0.4.sp
+                                ),
+                                color = themeConfig.liveGlowColor
+                            )
+                        }
+                    }
+                }
+
+                Surface(
+                    onClick = onOpenThemePicker,
+                    shape = RoundedCornerShape(10.dp),
+                    color = themeConfig.cardBackground.copy(alpha = 0.75f),
+                    border = androidx.compose.foundation.BorderStroke(0.8.dp, themeConfig.cardBorder.copy(alpha = 0.6f))
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        Icon(
+                            Icons.Default.Palette,
+                            contentDescription = "Change Theme",
+                            tint = themeConfig.primary,
+                            modifier = Modifier.size(13.dp)
+                        )
+                        Text(
+                            text = "Theme",
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                fontSize = 10.5.sp,
+                                fontWeight = FontWeight.Bold
+                            ),
+                            color = themeConfig.textPrimary
+                        )
+                    }
+                }
+            }
+
             Spacer(modifier = Modifier.height(4.dp))
 
             // Full-Screen Routine Container (Fills the entire screen, no scrolling required)
@@ -441,12 +517,34 @@ fun FullRoutineCard(
     val endMinute = (batch.startTimeHour * 60 + batch.startTimeMinute + batch.durationMinutes) % 60
     val endTimeFormatted = AlarmScheduler.formatTime(endHour % 24, endMinute)
 
+    val accentColor = when (status) {
+        BatchLiveStatus.LIVE_NOW -> themeConfig.liveGlowColor
+        BatchLiveStatus.UPCOMING_SOON -> themeConfig.accent
+        BatchLiveStatus.UPCOMING -> themeConfig.primary
+        BatchLiveStatus.COMPLETED -> themeConfig.textSecondary.copy(alpha = 0.45f)
+    }
+
+    val statusLabel = when (status) {
+        BatchLiveStatus.LIVE_NOW -> "● LIVE"
+        BatchLiveStatus.UPCOMING_SOON -> "SOON"
+        BatchLiveStatus.UPCOMING -> null
+        BatchLiveStatus.COMPLETED -> "DONE"
+    }
+
     // Outer Glassmorphic Container
     Box(
         modifier = modifier
             .clip(RoundedCornerShape(18.dp))
             .background(themeConfig.cardGradientBrush)
-            .border(1.2.dp, themeConfig.cardBorderBrush, RoundedCornerShape(18.dp))
+            .border(
+                width = if (status == BatchLiveStatus.LIVE_NOW) 1.5.dp else 1.1.dp,
+                brush = if (status == BatchLiveStatus.LIVE_NOW) {
+                    Brush.horizontalGradient(listOf(themeConfig.liveGlowColor, themeConfig.primary))
+                } else {
+                    themeConfig.cardBorderBrush
+                },
+                shape = RoundedCornerShape(18.dp)
+            )
             .clickable { onClick() }
     ) {
         // Specular top highlight (Apple Glass reflection)
@@ -467,10 +565,21 @@ fun FullRoutineCard(
 
         Row(
             modifier = Modifier
-                .padding(horizontal = 14.dp, vertical = 12.dp)
+                .padding(start = 10.dp, end = 14.dp, top = 12.dp, bottom = 12.dp)
                 .fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            // Left Status Accent Indicator
+            Box(
+                modifier = Modifier
+                    .width(4.dp)
+                    .height(46.dp)
+                    .clip(RoundedCornerShape(4.dp))
+                    .background(accentColor)
+            )
+
+            Spacer(modifier = Modifier.width(10.dp))
+
             // 1. Time (Time Capsule)
             Box(
                 modifier = Modifier
@@ -518,25 +627,72 @@ fun FullRoutineCard(
 
             Spacer(modifier = Modifier.width(12.dp))
 
-            // 2. Batch name & 3. Location (Center Column)
+            // 2. Batch name, status pill & Location (Center Column)
             Column(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.Center
             ) {
-                // Batch name
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Text(
+                        text = batch.name,
+                        style = MaterialTheme.typography.titleMedium.copy(
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.Bold,
+                            letterSpacing = 0.2.sp
+                        ),
+                        color = themeConfig.batchTitleColor,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false)
+                    )
+
+                    if (statusLabel != null) {
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(6.dp))
+                                .background(accentColor.copy(alpha = 0.18f))
+                                .border(0.7.dp, accentColor.copy(alpha = 0.5f), RoundedCornerShape(6.dp))
+                                .padding(horizontal = 5.dp, vertical = 1.5.dp)
+                        ) {
+                            Text(
+                                text = statusLabel,
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    fontSize = 9.sp,
+                                    fontWeight = FontWeight.ExtraBold
+                                ),
+                                color = accentColor
+                            )
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(3.dp))
+
+                // Subject + Duration
+                val subLine = buildString {
+                    if (batch.subject.isNotBlank()) append(batch.subject)
+                    if (batch.grade.isNotBlank()) {
+                        if (isNotEmpty()) append(" • ")
+                        append(batch.grade)
+                    }
+                    if (isNotEmpty()) append(" • ")
+                    append("${batch.durationMinutes}m")
+                }
                 Text(
-                    text = batch.name,
-                    style = MaterialTheme.typography.titleMedium.copy(
-                        fontSize = 16.5.sp,
-                        fontWeight = FontWeight.Bold,
-                        letterSpacing = 0.2.sp
+                    text = subLine,
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold
                     ),
-                    color = themeConfig.batchTitleColor,
+                    color = themeConfig.primary.copy(alpha = 0.9f),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
 
-                Spacer(modifier = Modifier.height(3.dp))
+                Spacer(modifier = Modifier.height(2.dp))
 
                 // Location
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -544,13 +700,13 @@ fun FullRoutineCard(
                         Icons.Default.LocationOn,
                         contentDescription = null,
                         tint = themeConfig.locationTextColor,
-                        modifier = Modifier.size(13.dp)
+                        modifier = Modifier.size(12.dp)
                     )
                     Spacer(modifier = Modifier.width(3.dp))
                     Text(
                         text = batch.location.ifBlank { "No location specified" },
                         style = MaterialTheme.typography.bodyMedium.copy(
-                            fontSize = 12.sp,
+                            fontSize = 11.5.sp,
                             fontWeight = FontWeight.Medium
                         ),
                         color = themeConfig.locationTextColor,
