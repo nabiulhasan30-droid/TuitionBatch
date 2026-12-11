@@ -32,13 +32,13 @@ fun RoutineScreen(
     val activeBatches by viewModel.activeBatches.collectAsState()
 
     val daysOfWeekList = listOf(
-        Pair(Calendar.SATURDAY, "শনিবার"),
-        Pair(Calendar.SUNDAY, "রবিবার"),
-        Pair(Calendar.MONDAY, "সোমবার"),
-        Pair(Calendar.TUESDAY, "মঙ্গলবার"),
-        Pair(Calendar.WEDNESDAY, "বুধবার"),
-        Pair(Calendar.THURSDAY, "বৃহস্পতিবার"),
-        Pair(Calendar.FRIDAY, "শুক্রবার")
+        Pair(Calendar.SATURDAY, "Saturday"),
+        Pair(Calendar.SUNDAY, "Sunday"),
+        Pair(Calendar.MONDAY, "Monday"),
+        Pair(Calendar.TUESDAY, "Tuesday"),
+        Pair(Calendar.WEDNESDAY, "Wednesday"),
+        Pair(Calendar.THURSDAY, "Thursday"),
+        Pair(Calendar.FRIDAY, "Friday")
     )
 
     val currentCalendarDay = remember { Calendar.getInstance().get(Calendar.DAY_OF_WEEK) }
@@ -57,12 +57,12 @@ fun RoutineScreen(
             .padding(16.dp)
     ) {
         Text(
-            text = "সাপ্তাহিক টিউশন রুটিন",
+            text = "Weekly Tuition Routine",
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold
         )
         Text(
-            text = "দিনের ভিত্তিতে সম্পূর্ণ পড়ার সময়সূচি",
+            text = "Complete day-wise class schedule",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -95,7 +95,7 @@ fun RoutineScreen(
 
         if (dayBatches.isEmpty()) {
             EmptyPlaceholder(
-                message = "${daysOfWeekList.find { it.first == selectedDay }?.second}-এ কোনো ব্যাচ নেই।",
+                message = "No batches on ${daysOfWeekList.find { it.first == selectedDay }?.second}.",
                 icon = Icons.Default.CalendarMonth
             )
         } else {
@@ -160,7 +160,7 @@ fun RoutineScreen(
                                     )
                                     Spacer(modifier = Modifier.width(8.dp))
                                     Text(
-                                        text = "🔔 -১৫মি অ্যালার্ম",
+                                        text = "🔔 -15m Alarm",
                                         fontSize = 11.sp,
                                         color = MaterialTheme.colorScheme.primary,
                                         fontWeight = FontWeight.Bold

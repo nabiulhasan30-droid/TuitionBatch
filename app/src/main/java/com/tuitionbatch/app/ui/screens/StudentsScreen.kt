@@ -65,7 +65,7 @@ fun StudentsScreen(
             containerColor = Color.Transparent,
             topBar = {
                 TopAppBar(
-                    title = { Text("শিক্ষার্থী তালিকা ও ডিরেক্ট কল", fontWeight = FontWeight.Bold, color = themeConfig.textColor) },
+                    title = { Text("Student List & Direct Call", fontWeight = FontWeight.Bold, color = themeConfig.textColor) },
                     navigationIcon = {
                         IconButton(onClick = onBack) {
                             Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = themeConfig.textColor)
@@ -78,7 +78,7 @@ fun StudentsScreen(
                 ExtendedFloatingActionButton(
                     onClick = { showAddStudentDialog = true },
                     icon = { Icon(Icons.Default.PersonAdd, contentDescription = null) },
-                    text = { Text("নতুন শিক্ষার্থী") },
+                    text = { Text("New Student") },
                     shape = RoundedCornerShape(16.dp),
                     containerColor = themeConfig.primary,
                     contentColor = if (themeConfig.isDark) Color.Black else Color.White
@@ -94,13 +94,13 @@ fun StudentsScreen(
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
-                    text = "সকল শিক্ষার্থী",
+                    text = "All Students",
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold,
                     color = themeConfig.textColor
                 )
                 Text(
-                    text = "অভিভাবক ও শিক্ষার্থীদের ফোন নম্বর এবং বিবরণ",
+                    text = "Guardian and student phone numbers and details",
                     style = MaterialTheme.typography.bodyMedium,
                     color = themeConfig.subtextColor
                 )
@@ -111,7 +111,7 @@ fun StudentsScreen(
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
-                    placeholder = { Text("নাম, রোল বা মোবাইল নম্বর দিয়ে খুঁজুন...", color = themeConfig.subtextColor.copy(alpha = 0.7f)) },
+                    placeholder = { Text("Search by name, roll, or mobile number...", color = themeConfig.subtextColor.copy(alpha = 0.7f)) },
                     leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = themeConfig.primary) },
                     trailingIcon = {
                         if (searchQuery.isNotEmpty()) {
@@ -137,8 +137,8 @@ fun StudentsScreen(
 
                 if (filteredStudents.isEmpty()) {
                     EmptyPlaceholder(
-                        message = if (searchQuery.isBlank()) "এখনও কোনো শিক্ষার্থী যোগ করা হয়নি। নিচে '+ নতুন শিক্ষার্থী' বাটনে ক্লিক করুন!"
-                        else "কোনো শিক্ষার্থী খুঁজে পাওয়া যায়নি।",
+                        message = if (searchQuery.isBlank()) "No students added yet. Tap '+ New Student' below!"
+                        else "No students found.",
                         icon = Icons.Default.School,
                         themeConfig = themeConfig
                     )
@@ -149,7 +149,7 @@ fun StudentsScreen(
                     ) {
                         items(filteredStudents) { student ->
                             val batch = batchMap[student.batchId]
-                            val batchName = batch?.name ?: "অজানা ব্যাচ"
+                            val batchName = batch?.name ?: "Unknown Batch"
                             val batchColor = try {
                                 Color(android.graphics.Color.parseColor(batch?.colorHex ?: "#1E40AF"))
                             } catch (e: Exception) {
@@ -204,7 +204,7 @@ fun StudentsScreen(
                                                 color = themeConfig.textColor
                                             )
                                             Text(
-                                                text = "রোল: ${student.rollNumber.ifBlank { "N/A" }} • $batchName",
+                                                text = "Roll: ${student.rollNumber.ifBlank { "N/A" }} • $batchName",
                                                 style = MaterialTheme.typography.bodyMedium,
                                                 color = themeConfig.subtextColor
                                             )
@@ -236,7 +236,7 @@ fun StudentsScreen(
                                                 onClick = {
                                                     com.tuitionbatch.app.util.PhoneCallHelper.directCall(context, student.studentPhone)
                                                 },
-                                                label = { Text("ছাত্র: ${student.studentPhone}", fontSize = 11.sp, color = themeConfig.textColor) },
+                                                label = { Text("Student: ${student.studentPhone}", fontSize = 11.sp, color = themeConfig.textColor) },
                                                 leadingIcon = {
                                                     Icon(Icons.Default.Phone, contentDescription = null, tint = EmeraldGreen, modifier = Modifier.size(14.dp))
                                                 },
@@ -250,7 +250,7 @@ fun StudentsScreen(
                                                 onClick = {
                                                     com.tuitionbatch.app.util.PhoneCallHelper.directCall(context, student.guardianPhone)
                                                 },
-                                                label = { Text("অভিভাবক: ${student.guardianPhone}", fontSize = 11.sp, color = themeConfig.textColor) },
+                                                label = { Text("Guardian: ${student.guardianPhone}", fontSize = 11.sp, color = themeConfig.textColor) },
                                                 leadingIcon = {
                                                     Icon(Icons.Default.ContactPhone, contentDescription = null, tint = themeConfig.primary, modifier = Modifier.size(14.dp))
                                                 },
@@ -294,8 +294,8 @@ fun StudentsScreen(
     if (studentToDelete != null) {
         AlertDialog(
             onDismissRequest = { studentToDelete = null },
-            title = { Text("শিক্ষার্থী অপসারণ") },
-            text = { Text("আপনি কি নিশ্চিতভাবে '${studentToDelete?.name}' শিক্ষার্থীকে তালিকা থেকে বাদ দিতে চান?") },
+            title = { Text("Remove Student") },
+            text = { Text("Are you sure you want to remove '${studentToDelete?.name}' from the list?") },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -303,12 +303,12 @@ fun StudentsScreen(
                         studentToDelete = null
                     }
                 ) {
-                    Text("মুছে ফেলুন", color = MaterialTheme.colorScheme.error)
+                    Text("Delete", color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { studentToDelete = null }) {
-                    Text("বাতিল")
+                    Text("Cancel")
                 }
             }
         )

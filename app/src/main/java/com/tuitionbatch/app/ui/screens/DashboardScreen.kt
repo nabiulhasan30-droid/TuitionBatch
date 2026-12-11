@@ -71,7 +71,7 @@ fun DashboardScreen(
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = "ড্যাশবোর্ড ও রুটিন",
+                    text = "Dashboard & Routine",
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.ExtraBold,
                     color = MaterialTheme.colorScheme.onBackground
@@ -121,14 +121,14 @@ fun DashboardScreen(
                         Spacer(modifier = Modifier.width(14.dp))
                         Column {
                             Text(
-                                text = "স্মার্ট ১৫-মিনিট নোটিফিকেশন অ্যালার্ম",
+                                text = "Smart 15-Minute Notification Alarm",
                                 style = MaterialTheme.typography.titleMedium,
                                 color = Color.White,
                                 fontWeight = FontWeight.Bold
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
-                                text = "প্রতিটি ব্যাচের পড়ার ঠিক ১৫ মিনিট আগে আপনি অ্যালার্ট ও নোটিফিকেশন পাবেন।",
+                                text = "You will receive an alert and notification 15 minutes before each batch starts.",
                                 style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.sp),
                                 color = Color.White.copy(alpha = 0.9f)
                             )
@@ -146,9 +146,9 @@ fun DashboardScreen(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     StatCard(
-                        title = "মোট ব্যাচ",
-                        value = "${activeBatches.size}টি",
-                        subtitle = "সক্রিয় ব্যাচ",
+                        title = "Total Batches",
+                        value = "${activeBatches.size}",
+                        subtitle = "Active batches",
                         icon = Icons.Default.Groups,
                         iconColor = OceanBlue,
                         modifier = Modifier
@@ -156,9 +156,9 @@ fun DashboardScreen(
                             .clickable { onNavigateToBatches() }
                     )
                     StatCard(
-                        title = "স্মার্ট অ্যালার্ম",
-                        value = "১৫মি পূর্বে",
-                        subtitle = "স্বয়ংক্রিয় নোটিফিকেশন",
+                        title = "Smart Alarm",
+                        value = "15m Prior",
+                        subtitle = "Auto notification",
                         icon = Icons.Default.NotificationsActive,
                         iconColor = EmeraldGreen,
                         modifier = Modifier
@@ -171,17 +171,17 @@ fun DashboardScreen(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     StatCard(
-                        title = "আজকের ক্লাস",
-                        value = "${todayClasses.size}টি",
-                        subtitle = "রুটিন অনুযায়ী",
+                        title = "Today's Classes",
+                        value = "${todayClasses.size}",
+                        subtitle = "As per routine",
                         icon = Icons.Default.EventNote,
                         iconColor = AmberGold,
                         modifier = Modifier.weight(1f)
                     )
                     StatCard(
-                        title = "চলতি মাসের ফি",
+                        title = "This Month's Fees",
                         value = "₹${collectedFee.toInt()}",
-                        subtitle = "আদায়কৃত (বকেয়া: ₹${(expectedFee - collectedFee).coerceAtLeast(0.0).toInt()})",
+                        subtitle = "Collected (Due: ₹${(expectedFee - collectedFee).coerceAtLeast(0.0).toInt()})",
                         icon = Icons.Default.AccountBalanceWallet,
                         iconColor = RoyalNavy,
                         modifier = Modifier
@@ -205,7 +205,7 @@ fun DashboardScreen(
                 ) {
                     Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("+ ব্যাচ", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text("+ Batch", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
                 OutlinedButton(
                     onClick = { showAddStudentDialog = true },
@@ -215,7 +215,7 @@ fun DashboardScreen(
                 ) {
                     Icon(Icons.Default.PersonAdd, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("+ শিক্ষার্থী", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text("+ Student", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
                 OutlinedButton(
                     onClick = { showAddFeeDialog = true },
@@ -225,7 +225,7 @@ fun DashboardScreen(
                 ) {
                     Icon(Icons.Default.Payment, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text("+ ফি আদায়", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text("+ Collect Fee", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -238,7 +238,7 @@ fun DashboardScreen(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "আজকের পড়ার রুটিন (${todayClasses.size}টি ব্যাচ)",
+                    text = "Today's Class Routine (${todayClasses.size} batches)",
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold
                 )
@@ -248,7 +248,7 @@ fun DashboardScreen(
         if (todayClasses.isEmpty()) {
             item {
                 EmptyPlaceholder(
-                    message = "আজকে কোনো নির্ধারিত ব্যাচ নেই! নিশ্চিন্তে বিশ্রাম নিন বা নতুন রুটিন যোগ করুন।",
+                    message = "No batches scheduled for today! Relax or add a new routine.",
                     icon = Icons.Default.CheckCircleOutline
                 )
             }
@@ -364,7 +364,7 @@ fun TodayBatchCard(
                             .padding(horizontal = 6.dp, vertical = 2.dp)
                     ) {
                         Text(
-                            text = "🔔 ১৫মি পূর্বে অ্যালার্ম",
+                            text = "🔔 15m Prior Alarm",
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
                             color = MaterialTheme.colorScheme.primary

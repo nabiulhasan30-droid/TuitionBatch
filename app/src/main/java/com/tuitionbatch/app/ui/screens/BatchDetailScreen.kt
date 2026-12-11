@@ -61,7 +61,7 @@ fun BatchDetailScreen(
     val notes by viewModel.getNotesForBatch(batchId).collectAsState(initial = emptyList())
 
     var selectedTabIndex by remember { mutableIntStateOf(0) }
-    val tabTitles = listOf("শিক্ষার্থী", "দৈনিক হাজিরা", "পড়ার নোট ও কাজ")
+    val tabTitles = listOf("Students", "Daily Attendance", "Study Notes & HW")
 
     var showAddStudentDialog by remember { mutableStateOf(false) }
     var showAddNoteDialog by remember { mutableStateOf(false) }
@@ -142,12 +142,12 @@ fun BatchDetailScreen(
                     ) {
                         Column {
                             Text(
-                                text = "বিষয়: ${batch.subject} • ${batch.grade}",
+                                text = "Subject: ${batch.subject} • ${batch.grade}",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.SemiBold
                             )
                             Text(
-                                text = "স্থান: ${batch.location} • ফি: ₹${batch.monthlyFee.toInt()}/মাস",
+                                text = "Location: ${batch.location} • Fee: ₹${batch.monthlyFee.toInt()}/mo",
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -161,7 +161,7 @@ fun BatchDetailScreen(
                                 .padding(horizontal = 8.dp, vertical = 4.dp)
                         ) {
                             Text(
-                                text = "🔔 ১৫মি পূর্বে অ্যালার্ম",
+                                text = "🔔 15m Prior Alarm",
                                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                                 color = MaterialTheme.colorScheme.primary
                             )
@@ -219,7 +219,7 @@ fun BatchDetailScreen(
                     // Students List Tab
                     if (students.isEmpty()) {
                         EmptyPlaceholder(
-                            message = "এই ব্যাচে কোনো শিক্ষার্থী নেই। নিচে '+' বাটনে ক্লিক করে শিক্ষার্থী যুক্ত করুন!",
+                            message = "No students in this batch. Tap the '+' button below to add students!",
                             icon = Icons.Default.School
                         )
                     } else {
@@ -253,7 +253,7 @@ fun BatchDetailScreen(
                         ) {
                             val todayStr = SimpleDateFormat("dd MMMM yyyy", Locale.ENGLISH).format(todayMidnight)
                             Text(
-                                text = "আজকের হাজিরা ($todayStr)",
+                                text = "Today's Attendance ($todayStr)",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold
                             )
@@ -263,7 +263,7 @@ fun BatchDetailScreen(
                                     viewModel.markAllPresent(batchId, students, todayMidnight)
                                 }
                             ) {
-                                Text("সবাইকে উপস্থিত করুন", fontWeight = FontWeight.Bold)
+                                Text("Mark All Present", fontWeight = FontWeight.Bold)
                             }
                         }
 
@@ -271,7 +271,7 @@ fun BatchDetailScreen(
 
                         if (students.isEmpty()) {
                             EmptyPlaceholder(
-                                message = "হাজিরা নেওয়ার জন্য প্রথমে শিক্ষার্থী যুক্ত করুন।",
+                                message = "Add students first to take attendance.",
                                 icon = Icons.Default.PersonOutline
                             )
                         } else {
@@ -297,7 +297,7 @@ fun BatchDetailScreen(
                     // Notes & Homework Tab
                     if (notes.isEmpty()) {
                         EmptyPlaceholder(
-                            message = "এখনও কোনো পড়া বা বাড়ির কাজের নোট নেই। নিচে '+' বাটনে ক্লিক করে আজকের ক্লাসের পড়া যোগ করুন!",
+                            message = "No study notes or homework yet. Tap the '+' button below to add today's classwork!",
                             icon = Icons.Default.MenuBook
                         )
                     } else {
@@ -381,13 +381,13 @@ fun StudentCard(
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = "রোল: ${student.rollNumber.ifBlank { "N/A" }} • ${student.institution.ifBlank { "প্রতিষ্ঠান উল্লেখ নেই" }}",
+                    text = "Roll: ${student.rollNumber.ifBlank { "N/A" }} • ${student.institution.ifBlank { "Institution not specified" }}",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 if (student.guardianPhone.isNotBlank()) {
                     Text(
-                        text = "অভিভাবক: ${student.guardianName.ifBlank { "অভিভাবক" }} (${student.guardianPhone})",
+                        text = "Guardian: ${student.guardianName.ifBlank { "Guardian" }} (${student.guardianPhone})",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary
                     )
@@ -435,7 +435,7 @@ fun AttendanceRow(
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = "রোল: ${student.rollNumber.ifBlank { "N/A" }}",
+                    text = "Roll: ${student.rollNumber.ifBlank { "N/A" }}",
                     style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.sp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -446,7 +446,7 @@ fun AttendanceRow(
                 FilterChip(
                     selected = status == "PRESENT",
                     onClick = { onStatusChange("PRESENT") },
-                    label = { Text("উপস্থিত", fontSize = 11.sp, fontWeight = FontWeight.Bold) },
+                    label = { Text("Present", fontSize = 11.sp, fontWeight = FontWeight.Bold) },
                     colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = EmeraldGreen,
                         selectedLabelColor = Color.White
@@ -456,7 +456,7 @@ fun AttendanceRow(
                 FilterChip(
                     selected = status == "ABSENT",
                     onClick = { onStatusChange("ABSENT") },
-                    label = { Text("অনুপস্থিত", fontSize = 11.sp, fontWeight = FontWeight.Bold) },
+                    label = { Text("Absent", fontSize = 11.sp, fontWeight = FontWeight.Bold) },
                     colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = MaterialTheme.colorScheme.error,
                         selectedLabelColor = Color.White
@@ -466,7 +466,7 @@ fun AttendanceRow(
                 FilterChip(
                     selected = status == "LATE",
                     onClick = { onStatusChange("LATE") },
-                    label = { Text("দেরি", fontSize = 11.sp, fontWeight = FontWeight.Bold) },
+                    label = { Text("Late", fontSize = 11.sp, fontWeight = FontWeight.Bold) },
                     colors = FilterChipDefaults.filterChipColors(
                         selectedContainerColor = Color(0xFFD97706),
                         selectedLabelColor = Color.White
@@ -497,7 +497,7 @@ fun NoteCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "তারিখ: $dateStr",
+                    text = "Date: $dateStr",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.Bold
@@ -515,7 +515,7 @@ fun NoteCard(
             Spacer(modifier = Modifier.height(6.dp))
 
             Text(
-                text = "📖 ক্লাসে যা পড়ানো হয়েছে:",
+                text = "📖 Taught in Class:",
                 style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold)
             )
             Text(
@@ -526,7 +526,7 @@ fun NoteCard(
             if (note.homeworkAssigned.isNotBlank()) {
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
-                    text = "📝 বাড়ির কাজ (HW):",
+                    text = "📝 Homework (HW):",
                     style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
                 )
                 Text(
@@ -538,7 +538,7 @@ fun NoteCard(
             if (note.examInfo.isNotBlank()) {
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
-                    text = "🎯 আসন্ন পরীক্ষা / ক্লাস টেস্ট:",
+                    text = "🎯 Upcoming Exam / Class Test:",
                     style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold, color = Color(0xFFD97706))
                 )
                 Text(
@@ -561,25 +561,25 @@ fun AddNoteDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("আজকের ক্লাসের পড়া ও বাড়ির কাজ") },
+        title = { Text("Today's Classwork & Homework") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(
                     value = topic,
                     onValueChange = { topic = it },
-                    label = { Text("আজকে যা পড়ানো হলো (টপিক / অধ্যায়)") },
+                    label = { Text("Taught Today (Topic / Chapter)") },
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
                     value = homework,
                     onValueChange = { homework = it },
-                    label = { Text("বাড়ির কাজ (HW)") },
+                    label = { Text("Homework (HW)") },
                     modifier = Modifier.fillMaxWidth()
                 )
                 OutlinedTextField(
                     value = exam,
                     onValueChange = { exam = it },
-                    label = { Text("আসন্ন পরীক্ষা / টেস্ট (ঐচ্ছিক)") },
+                    label = { Text("Upcoming Exam / Test (Optional)") },
                     modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -593,12 +593,12 @@ fun AddNoteDialog(
                 },
                 enabled = topic.isNotBlank()
             ) {
-                Text("সংরক্ষণ করুন")
+                Text("Save")
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("বাতিল")
+                Text("Cancel")
             }
         }
     )

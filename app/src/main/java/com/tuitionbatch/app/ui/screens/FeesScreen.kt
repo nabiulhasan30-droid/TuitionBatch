@@ -53,7 +53,7 @@ fun FeesScreen(
             containerColor = Color.Transparent,
             topBar = {
                 TopAppBar(
-                    title = { Text("মাসিক বেতন ও ফি হিসাব", fontWeight = FontWeight.Bold, color = themeConfig.textColor) },
+                    title = { Text("Monthly Tuition & Fee Records", fontWeight = FontWeight.Bold, color = themeConfig.textColor) },
                     navigationIcon = {
                         IconButton(onClick = onBack) {
                             Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = themeConfig.textColor)
@@ -66,7 +66,7 @@ fun FeesScreen(
                 ExtendedFloatingActionButton(
                     onClick = { showAddFeeDialog = true },
                     icon = { Icon(Icons.Default.Payment, contentDescription = null) },
-                    text = { Text("ফি আদায় করুন") },
+                    text = { Text("Collect Fee") },
                     shape = RoundedCornerShape(16.dp),
                     containerColor = themeConfig.primary,
                     contentColor = if (themeConfig.isDark) Color.Black else Color.White
@@ -82,13 +82,13 @@ fun FeesScreen(
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
-                    text = "বেতন ও ফি হিসাব",
+                    text = "Tuition & Fee Summary",
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold,
                     color = themeConfig.textColor
                 )
                 Text(
-                    text = "মাসিক আয়, বকেয়া এবং পেমেন্ট ট্র্যাকিং",
+                    text = "Monthly income, dues, and payment tracking",
                     style = MaterialTheme.typography.bodyMedium,
                     color = themeConfig.subtextColor
                 )
@@ -101,18 +101,18 @@ fun FeesScreen(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     StatCard(
-                        title = "চলতি মাসে আদায়",
+                        title = "Collected This Month",
                         value = "₹${collectedFee.toInt()}",
-                        subtitle = "মোট সংগৃহীত",
+                        subtitle = "Total collected",
                         icon = Icons.Default.CheckCircle,
                         iconColor = EmeraldGreen,
                         themeConfig = themeConfig,
                         modifier = Modifier.weight(1f)
                     )
                     StatCard(
-                        title = "বকেয়া ফি",
+                        title = "Due Fees",
                         value = "₹${dueFee.toInt()}",
-                        subtitle = "প্রত্যাশিত: ₹${expectedFee.toInt()}",
+                        subtitle = "Expected: ₹${expectedFee.toInt()}",
                         icon = Icons.Default.HourglassEmpty,
                         iconColor = Color(0xFFD97706),
                         themeConfig = themeConfig,
@@ -123,7 +123,7 @@ fun FeesScreen(
                 Spacer(modifier = Modifier.height(16.dp))
 
                 Text(
-                    text = "সাম্প্রতিক পেমেন্ট হিস্ট্রি (${feeRecords.size}টি রেকর্ড)",
+                    text = "Recent Payment History (${feeRecords.size} records)",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     color = themeConfig.textColor
@@ -133,7 +133,7 @@ fun FeesScreen(
 
                 if (feeRecords.isEmpty()) {
                     EmptyPlaceholder(
-                        message = "এখনও কোনো পেমেন্ট রেকর্ড নেই। নিচে 'ফি আদায় করুন' বাটনে ক্লিক করে বেতন সংগ্রহ এন্ট্রি করুন!",
+                        message = "No payment records yet. Tap 'Collect Fee' below to record a payment!",
                         icon = Icons.Default.ReceiptLong,
                         themeConfig = themeConfig
                     )
@@ -174,24 +174,24 @@ fun FeesScreen(
                                 ) {
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            text = student?.name ?: "অজানা শিক্ষার্থী",
+                                            text = student?.name ?: "Unknown Student",
                                             style = MaterialTheme.typography.titleMedium,
                                             fontWeight = FontWeight.Bold,
                                             color = themeConfig.textColor
                                         )
                                         Text(
-                                            text = "${batch?.name ?: "ব্যাচ"} • মাস: ${record.monthYear}",
+                                            text = "${batch?.name ?: "Batch"} • Month: ${record.monthYear}",
                                             style = MaterialTheme.typography.bodyMedium,
                                             color = themeConfig.subtextColor
                                         )
                                         Text(
-                                            text = "তারিখ: $dateFormatted",
+                                            text = "Date: $dateFormatted",
                                             style = MaterialTheme.typography.labelSmall,
                                             color = themeConfig.subtextColor.copy(alpha = 0.8f)
                                         )
                                         if (record.receiptNote.isNotBlank()) {
                                             Text(
-                                                text = "নোট: ${record.receiptNote}",
+                                                text = "Note: ${record.receiptNote}",
                                                 style = MaterialTheme.typography.labelSmall,
                                                 color = themeConfig.primary
                                             )

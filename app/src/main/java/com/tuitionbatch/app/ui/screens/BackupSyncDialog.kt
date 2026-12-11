@@ -74,11 +74,11 @@ fun BackupSyncDialog(
                 }
             } catch (e: ApiException) {
                 isSuccessStatus = false
-                statusMessage = "সাইন-ইন ব্যর্থ (কোড: ${e.statusCode})"
+                statusMessage = "Sign-in failed (Code: ${e.statusCode})"
             }
         } else {
             isSuccessStatus = false
-            statusMessage = "সাইন-ইন বাতিল করা হয়েছে"
+            statusMessage = "Sign-in cancelled"
         }
     }
 
@@ -99,10 +99,10 @@ fun BackupSyncDialog(
                     val now = SimpleDateFormat("d/M/yyyy HH:mm", Locale.getDefault()).format(Date())
                     BackupManager.setLastBackupTime(context, now)
                     isSuccessStatus = true
-                    statusMessage = "✅ লোকাল JSON ব্যাকআপ সেভ হয়েছে!"
+                    statusMessage = "✅ Local JSON backup saved!"
                 } catch (e: Exception) {
                     isSuccessStatus = false
-                    statusMessage = "ব্যাকআপ সেভ ব্যর্থ: ${e.localizedMessage ?: e.message}"
+                    statusMessage = "Failed to save backup: ${e.localizedMessage ?: e.message}"
                 } finally {
                     isLocalBusy = false
                 }
@@ -127,14 +127,14 @@ fun BackupSyncDialog(
                     if (ok) {
                         onSettingsRestored()
                         isSuccessStatus = true
-                        statusMessage = "✅ JSON ফাইল থেকে সব ডেটা ও সেটিংস রিস্টোর হয়েছে!"
+                        statusMessage = "✅ All data & settings restored from JSON file!"
                     } else {
                         isSuccessStatus = false
-                        statusMessage = "সঠিক TuitionBatch ব্যাকআপ ফাইল নয়।"
+                        statusMessage = "Not a valid TuitionBatch backup file."
                     }
                 } catch (e: Exception) {
                     isSuccessStatus = false
-                    statusMessage = "রিস্টোর ব্যর্থ: ${e.localizedMessage ?: e.message}"
+                    statusMessage = "Restore failed: ${e.localizedMessage ?: e.message}"
                 } finally {
                     isLocalBusy = false
                 }
@@ -183,13 +183,13 @@ fun BackupSyncDialog(
                         Spacer(modifier = Modifier.width(12.dp))
                         Column {
                             Text(
-                                text = "অনলাইন ব্যাকআপ ও রিস্টোর",
+                                text = "Online Backup & Restore",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = themeConfig.textPrimary
                             )
                             Text(
-                                text = "রুটিন, শিক্ষার্থী, হাজিরা, ফি ও সেটিংস",
+                                text = "Routine, Students, Attendance, Fees & Settings",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = themeConfig.textSecondary
                             )
@@ -249,7 +249,7 @@ fun BackupSyncDialog(
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Text(
-                            text = "☁️ Google ক্লাউড সিঙ্ক (PromptEdge স্টাইল)",
+                            text = "☁️ Google Cloud Sync (PromptEdge Style)",
                             fontWeight = FontWeight.Bold,
                             fontSize = 14.sp,
                             color = themeConfig.primary
@@ -257,14 +257,14 @@ fun BackupSyncDialog(
 
                         if (!cloudSyncManager.isFirebaseConfigured) {
                             Text(
-                                text = "অনলাইন ক্লাউড সিঙ্ক চালু করতে Firebase Console থেকে `com.tuitionbatch.app`-এর জন্য `google-services.json` ফাইলটি `app/` ফোল্ডারে যোগ করতে হবে। আপাতত নিচের লোকাল JSON ব্যাকআপ ব্যবহার করতে পারবেন।",
+                                text = "To enable online cloud sync, add the `google-services.json` file for `com.tuitionbatch.app` from Firebase Console to the `app/` folder. For now, you can use the local JSON backup below.",
                                 fontSize = 12.sp,
                                 color = themeConfig.textSecondary,
                                 lineHeight = 18.sp
                             )
                         } else if (currentUser == null) {
                             Text(
-                                text = "Google অ্যাকাউন্ট দিয়ে সাইন-ইন করলে প্রতি ৫ মিনিটে অটো-ব্যাকআপ হবে এবং যেকোনো ফোনে রিস্টোর করতে পারবেন।",
+                                text = "Sign in with your Google account for auto-backup every 5 minutes and restore on any phone.",
                                 fontSize = 12.sp,
                                 color = themeConfig.textSecondary
                             )
@@ -280,7 +280,7 @@ fun BackupSyncDialog(
                             ) {
                                 Icon(Icons.Default.Login, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(modifier = Modifier.width(8.dp))
-                                Text("Google দিয়ে সাইন-ইন করুন", fontWeight = FontWeight.Bold)
+                                Text("Sign in with Google", fontWeight = FontWeight.Bold)
                             }
                         } else {
                             // Signed-in user details
@@ -302,7 +302,7 @@ fun BackupSyncDialog(
                                         color = themeConfig.textSecondary
                                     )
                                     Text(
-                                        text = "শেষ ব্যাকআপ: $lastBackupTime • অটো-সিঙ্ক চালু",
+                                        text = "Last backup: $lastBackupTime • Auto-sync enabled",
                                         fontSize = 11.sp,
                                         color = themeConfig.primary
                                     )
@@ -312,13 +312,13 @@ fun BackupSyncDialog(
                                         scope.launch {
                                             cloudSyncManager.signOut {
                                                 isSuccessStatus = true
-                                                statusMessage = "সাইন-আউট সম্পন্ন হয়েছে"
+                                                statusMessage = "Signed out successfully"
                                             }
                                         }
                                     },
                                     enabled = !isSyncing
                                 ) {
-                                    Text("সাইন-আউট", color = Color(0xFFEF4444), fontSize = 12.sp)
+                                    Text("Sign Out", color = Color(0xFFEF4444), fontSize = 12.sp)
                                 }
                             }
 
@@ -341,7 +341,7 @@ fun BackupSyncDialog(
                                 ) {
                                     Icon(Icons.Default.CloudUpload, contentDescription = null, modifier = Modifier.size(18.dp))
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text("ব্যাকআপ নিন", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                    Text("Backup Now", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                 }
 
                                 OutlinedButton(
@@ -359,7 +359,7 @@ fun BackupSyncDialog(
                                 ) {
                                     Icon(Icons.Default.CloudDownload, contentDescription = null, modifier = Modifier.size(18.dp), tint = themeConfig.primary)
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text("রিস্টোর করুন", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = themeConfig.primary)
+                                    Text("Restore", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = themeConfig.primary)
                                 }
                             }
                         }
@@ -378,13 +378,13 @@ fun BackupSyncDialog(
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Text(
-                            text = "📁 লোকাল ফাইল ব্যাকআপ (JSON)",
+                            text = "📁 Local File Backup (JSON)",
                             fontWeight = FontWeight.Bold,
                             fontSize = 14.sp,
                             color = themeConfig.secondary
                         )
                         Text(
-                            text = "রুটিন, শিক্ষার্থী, হাজিরা, ফি, নোটস ও থিম সেটিংস একটি JSON ফাইলে সেভ করুন বা ফাইল থেকে ফিরিয়ে আনুন।",
+                            text = "Save routine, students, attendance, fees, notes & theme settings to a JSON file or restore from a file.",
                             fontSize = 12.sp,
                             color = themeConfig.textSecondary
                         )
@@ -404,7 +404,7 @@ fun BackupSyncDialog(
                             ) {
                                 Icon(Icons.Default.SaveAlt, contentDescription = null, modifier = Modifier.size(18.dp), tint = themeConfig.secondary)
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("এক্সপোর্ট", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = themeConfig.secondary)
+                                Text("Export", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = themeConfig.secondary)
                             }
 
                             OutlinedButton(
@@ -417,7 +417,7 @@ fun BackupSyncDialog(
                             ) {
                                 Icon(Icons.Default.Restore, contentDescription = null, modifier = Modifier.size(18.dp), tint = themeConfig.accent)
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("ইমপোর্ট", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = themeConfig.accent)
+                                Text("Import", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = themeConfig.accent)
                             }
                         }
                     }

@@ -60,7 +60,7 @@ fun BatchesScreen(
             containerColor = Color.Transparent,
             topBar = {
                 TopAppBar(
-                    title = { Text("সকল ব্যাচ ও শিডিউল", fontWeight = FontWeight.Bold, color = themeConfig.textColor) },
+                    title = { Text("All Batches & Schedule", fontWeight = FontWeight.Bold, color = themeConfig.textColor) },
                     navigationIcon = {
                         IconButton(onClick = onBack) {
                             Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = themeConfig.textColor)
@@ -73,7 +73,7 @@ fun BatchesScreen(
                 ExtendedFloatingActionButton(
                     onClick = { showAddBatchDialog = true },
                     icon = { Icon(Icons.Default.Add, contentDescription = null) },
-                    text = { Text("নতুন ব্যাচ") },
+                    text = { Text("New Batch") },
                     shape = RoundedCornerShape(16.dp),
                     containerColor = themeConfig.primary,
                     contentColor = if (themeConfig.isDark) Color.Black else Color.White
@@ -89,13 +89,13 @@ fun BatchesScreen(
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
-                    text = "সকল টিউশন ব্যাচ (${batches.size}টি)",
+                    text = "All Tuition Batches (${batches.size})",
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold,
                     color = themeConfig.textColor
                 )
                 Text(
-                    text = "আপনার সকল প্রাইভেট ব্যাচ ও রুটিন শিডিউল",
+                    text = "All your private batches and routine schedules",
                     style = MaterialTheme.typography.bodyMedium,
                     color = themeConfig.subtextColor
                 )
@@ -106,7 +106,7 @@ fun BatchesScreen(
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
-                    placeholder = { Text("ব্যাচের নাম বা বিষয় দিয়ে খুঁজুন...", color = themeConfig.subtextColor.copy(alpha = 0.7f)) },
+                    placeholder = { Text("Search by batch name or subject...", color = themeConfig.subtextColor.copy(alpha = 0.7f)) },
                     leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = themeConfig.primary) },
                     trailingIcon = {
                         if (searchQuery.isNotEmpty()) {
@@ -132,8 +132,8 @@ fun BatchesScreen(
 
                 if (filteredBatches.isEmpty()) {
                     EmptyPlaceholder(
-                        message = if (searchQuery.isBlank()) "এখনও কোনো ব্যাচ তৈরি করা হয়নি। নিচে '+ নতুন ব্যাচ' বাটনে চাপ দিন!"
-                        else "কোনো ব্যাচ খুঁজে পাওয়া যায়নি।",
+                        message = if (searchQuery.isBlank()) "No batches created yet. Tap '+ New Batch' below!"
+                        else "No batches found.",
                         icon = Icons.Default.Groups,
                         themeConfig = themeConfig
                     )
@@ -186,8 +186,8 @@ fun BatchesScreen(
     if (batchToDelete != null) {
         AlertDialog(
             onDismissRequest = { batchToDelete = null },
-            title = { Text("ব্যাচ মুছে ফেলা") },
-            text = { Text("আপনি কি নিশ্চিতভাবে '${batchToDelete?.name}' ব্যাচটি মুছে ফেলতে চান? এতে এই ব্যাচের সকল শিক্ষার্থী ও হাজিরা মুছে যাবে।") },
+            title = { Text("Delete Batch") },
+            text = { Text("Are you sure you want to delete '${batchToDelete?.name}'? This will remove all students and attendance records in this batch.") },
             confirmButton = {
                 TextButton(
                     onClick = {
@@ -195,12 +195,12 @@ fun BatchesScreen(
                         batchToDelete = null
                     }
                 ) {
-                    Text("মুছে ফেলুন", color = MaterialTheme.colorScheme.error)
+                    Text("Delete", color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { batchToDelete = null }) {
-                    Text("বাতিল")
+                    Text("Cancel")
                 }
             }
         )
@@ -324,7 +324,7 @@ fun BatchListItemCard(
                     )
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(
-                        text = "$timeStr (🔔 -১৫মি)",
+                        text = "$timeStr (🔔 -15m)",
                         style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
                         color = themeConfig.primary
                     )
@@ -339,14 +339,14 @@ fun BatchListItemCard(
                     )
                     Spacer(modifier = Modifier.width(3.dp))
                     Text(
-                        text = batch.location.ifBlank { "ব্যাচ রুম" },
+                        text = batch.location.ifBlank { "Batch Room" },
                         style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
                         color = themeConfig.subtextColor
                     )
                 }
 
                 Text(
-                    text = "ফি: ₹${batch.monthlyFee.toInt()}",
+                    text = "Fee: ₹${batch.monthlyFee.toInt()}",
                     style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
                     color = themeConfig.textColor
                 )

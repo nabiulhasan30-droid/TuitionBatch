@@ -86,7 +86,7 @@ fun AppDrawerContent(
                                 color = themeConfig.textPrimary
                             )
                             Text(
-                                text = "স্মার্ট টিউটর ম্যানেজার",
+                                text = "Smart Tutor Manager",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = themeConfig.primary,
                                 fontWeight = FontWeight.Bold
@@ -107,7 +107,7 @@ fun AppDrawerContent(
                                 .padding(horizontal = 10.dp, vertical = 4.dp)
                         ) {
                             Text(
-                                text = "মোট ব্যাচ: ${activeBatchCount}টি",
+                                text = "Total Batches: $activeBatchCount",
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = themeConfig.primary
@@ -120,7 +120,7 @@ fun AppDrawerContent(
                                 .padding(horizontal = 10.dp, vertical = 4.dp)
                         ) {
                             Text(
-                                text = "🔔 ১৫মি পূর্বে নোটিফিকেশন",
+                                text = "🔔 15m Prior Notification",
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = themeConfig.secondary
@@ -133,10 +133,10 @@ fun AppDrawerContent(
             Spacer(modifier = Modifier.height(12.dp))
 
             // Navigation Items
-            DrawerSectionHeader("প্রধান ফিচারসমূহ")
+            DrawerSectionHeader("Main Features")
 
             DrawerItem(
-                title = "পড়ানোর ফুল রুটিন",
+                title = "Full Teaching Routine",
                 icon = Icons.Default.ViewAgenda,
                 isSelected = currentDestination == DrawerDestination.ROUTINE,
                 themeConfig = themeConfig,
@@ -144,7 +144,7 @@ fun AppDrawerContent(
             )
 
             DrawerItem(
-                title = "পশ্চিমবঙ্গ চিরস্থায়ী পঞ্জিকা",
+                title = "West Bengal Perpetual Panjika",
                 icon = Icons.Default.CalendarMonth,
                 isSelected = currentDestination == DrawerDestination.CALENDAR,
                 themeConfig = themeConfig,
@@ -152,7 +152,7 @@ fun AppDrawerContent(
             )
 
             DrawerItem(
-                title = "সকল ব্যাচ ও শিডিউল",
+                title = "All Batches & Schedules",
                 icon = Icons.Default.Groups,
                 isSelected = currentDestination == DrawerDestination.BATCHES,
                 themeConfig = themeConfig,
@@ -160,7 +160,7 @@ fun AppDrawerContent(
             )
 
             DrawerItem(
-                title = "শিক্ষার্থী তালিকা ও ডিরেক্ট কল",
+                title = "Student List & Direct Call",
                 icon = Icons.Default.Person,
                 isSelected = currentDestination == DrawerDestination.STUDENTS,
                 themeConfig = themeConfig,
@@ -168,7 +168,7 @@ fun AppDrawerContent(
             )
 
             DrawerItem(
-                title = "দৈনিক ডিজিটাল হাজিরা",
+                title = "Daily Digital Attendance",
                 icon = Icons.Default.FactCheck,
                 isSelected = currentDestination == DrawerDestination.ATTENDANCE,
                 themeConfig = themeConfig,
@@ -176,7 +176,7 @@ fun AppDrawerContent(
             )
 
             DrawerItem(
-                title = "মাসিক বেতন ও ফি হিসাব",
+                title = "Monthly Fees & Accounts",
                 icon = Icons.Default.AccountBalanceWallet,
                 isSelected = currentDestination == DrawerDestination.FEES,
                 themeConfig = themeConfig,
@@ -188,7 +188,7 @@ fun AppDrawerContent(
                 color = themeConfig.cardBorder.copy(alpha = 0.5f)
             )
 
-            DrawerSectionHeader("অ্যাপ থিম ও কালার")
+            DrawerSectionHeader("App Theme & Colors")
 
             // Featured Theme Selector Card in Drawer
             Surface(
@@ -236,12 +236,12 @@ fun AppDrawerContent(
                             Spacer(modifier = Modifier.width(10.dp))
                             Column {
                                 Text(
-                                    text = "🎨 ১০টি প্রিমিয়াম থিম",
+                                    text = "🎨 10 Premium Themes",
                                     style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                                     color = themeConfig.textPrimary
                                 )
                                 Text(
-                                    text = "বর্তমান: ${themeConfig.name}",
+                                    text = "Current: ${themeConfig.name}",
                                     style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
                                     color = themeConfig.primary
                                 )
@@ -275,10 +275,10 @@ fun AppDrawerContent(
 
             Spacer(modifier = Modifier.height(6.dp))
 
-            DrawerSectionHeader("কুইক অ্যাকশন ও অন্যান্য")
+            DrawerSectionHeader("Quick Actions & More")
 
             DrawerItem(
-                title = "➕ নতুন ব্যাচ তৈরি করুন",
+                title = "➕ Create New Batch",
                 icon = Icons.Default.AddCircleOutline,
                 isSelected = false,
                 themeConfig = themeConfig,
@@ -286,7 +286,7 @@ fun AppDrawerContent(
             )
 
             DrawerItem(
-                title = "➕ নতুন শিক্ষার্থী যোগ করুন",
+                title = "➕ Add New Student",
                 icon = Icons.Default.PersonAddAlt1,
                 isSelected = false,
                 themeConfig = themeConfig,
@@ -294,7 +294,7 @@ fun AppDrawerContent(
             )
 
             DrawerItem(
-                title = "🔔 ১৫-মিনিট অ্যালার্ম ও নোটিফিকেশন",
+                title = "🔔 15-Minute Alarm & Notifications",
                 icon = Icons.Default.NotificationsActive,
                 isSelected = false,
                 themeConfig = themeConfig,
@@ -302,7 +302,7 @@ fun AppDrawerContent(
             )
 
             DrawerItem(
-                title = "☁️ অনলাইন ব্যাকআপ ও রিস্টোর",
+                title = "☁️ Online Backup & Restore",
                 icon = Icons.Default.CloudSync,
                 isSelected = false,
                 themeConfig = themeConfig,

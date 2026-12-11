@@ -115,7 +115,7 @@ fun AddEditStudentDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = if (initialStudent == null) "নতুন শিক্ষার্থী যুক্ত করুন" else "শিক্ষার্থীর তথ্য পরিবর্তন",
+                        text = if (initialStudent == null) "Add New Student" else "Edit Student Info",
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )
@@ -131,12 +131,12 @@ fun AddEditStudentDialog(
                     expanded = batchDropdownExpanded,
                     onExpandedChange = { batchDropdownExpanded = !batchDropdownExpanded }
                 ) {
-                    val currentBatchName = batches.find { it.id == selectedBatchId }?.name ?: "ব্যাচ নির্বাচন করুন"
+                    val currentBatchName = batches.find { it.id == selectedBatchId }?.name ?: "Select Batch"
                     OutlinedTextField(
                         value = currentBatchName,
                         onValueChange = {},
                         readOnly = true,
-                        label = { Text("ব্যাচ নির্বাচন করুন") },
+                        label = { Text("Select Batch") },
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = batchDropdownExpanded) },
                         modifier = Modifier
                             .fillMaxWidth()
@@ -165,7 +165,7 @@ fun AddEditStudentDialog(
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("শিক্ষার্থীর নাম") },
+                    label = { Text("Student Name") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp)
@@ -177,7 +177,7 @@ fun AddEditStudentDialog(
                     OutlinedTextField(
                         value = roll,
                         onValueChange = { roll = it },
-                        label = { Text("রোল / আইডি") },
+                        label = { Text("Roll / ID") },
                         singleLine = true,
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(12.dp)
@@ -185,15 +185,15 @@ fun AddEditStudentDialog(
                     OutlinedTextField(
                         value = phone,
                         onValueChange = { phone = it },
-                        label = { Text("শিক্ষার্থীর ফোন") },
-                        placeholder = { Text("নম্বর লিখুন বা বাছুন") },
+                        label = { Text("Student Phone") },
+                        placeholder = { Text("Enter or pick number") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                         singleLine = true,
                         trailingIcon = {
                             IconButton(onClick = { openDirectoryPicker(true) }) {
                                 Icon(
                                     Icons.Default.ContactPhone,
-                                    contentDescription = "ফোন ডিরেক্টরি থেকে বাছুন",
+                                    contentDescription = "Pick from phone contacts",
                                     tint = MaterialTheme.colorScheme.primary
                                 )
                             }
@@ -210,7 +210,7 @@ fun AddEditStudentDialog(
                     OutlinedTextField(
                         value = guardianName,
                         onValueChange = { guardianName = it },
-                        label = { Text("অভিভাবকের নাম") },
+                        label = { Text("Guardian Name") },
                         singleLine = true,
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(12.dp)
@@ -218,15 +218,15 @@ fun AddEditStudentDialog(
                     OutlinedTextField(
                         value = guardianPhone,
                         onValueChange = { guardianPhone = it },
-                        label = { Text("অভিভাবকের ফোন") },
-                        placeholder = { Text("নম্বর লিখুন বা বাছুন") },
+                        label = { Text("Guardian Phone") },
+                        placeholder = { Text("Enter or pick number") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
                         singleLine = true,
                         trailingIcon = {
                             IconButton(onClick = { openDirectoryPicker(false) }) {
                                 Icon(
                                     Icons.Default.ContactPhone,
-                                    contentDescription = "ফোন ডিরেক্টরি থেকে বাছুন",
+                                    contentDescription = "Pick from phone contacts",
                                     tint = MaterialTheme.colorScheme.primary
                                 )
                             }
@@ -241,7 +241,7 @@ fun AddEditStudentDialog(
                 OutlinedTextField(
                     value = institution,
                     onValueChange = { institution = it },
-                    label = { Text("স্কুল / কলেজ / প্রতিষ্ঠান") },
+                    label = { Text("School / College / Institution") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp)
@@ -252,7 +252,7 @@ fun AddEditStudentDialog(
                 OutlinedTextField(
                     value = feeOverrideStr,
                     onValueChange = { feeOverrideStr = it },
-                    label = { Text("বিশেষ মাসিক ফি (খালি রাখলে ব্যাচ ফি প্রযোজ্য)") },
+                    label = { Text("Custom Monthly Fee (leave blank for batch fee)") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
@@ -295,7 +295,7 @@ fun AddEditStudentDialog(
                     enabled = name.isNotBlank() && selectedBatchId > 0
                 ) {
                     Text(
-                        text = if (initialStudent == null) "শিক্ষার্থী যোগ করুন" else "আপডেট সংরক্ষণ করুন",
+                        text = if (initialStudent == null) "Add Student" else "Save Update",
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold
                     )

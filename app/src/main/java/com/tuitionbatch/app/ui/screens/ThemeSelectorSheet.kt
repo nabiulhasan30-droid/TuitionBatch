@@ -72,7 +72,7 @@ fun ThemeSelectorDialog(
                         }
                         Spacer(modifier = Modifier.width(10.dp))
                         Text(
-                            text = "১০টি প্রিমিয়াম থিম নির্বাচন",
+                            text = "Select from 10 Premium Themes",
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold
                         )
@@ -83,7 +83,7 @@ fun ThemeSelectorDialog(
                 }
 
                 Text(
-                    text = "যেকোনো থিমে ট্যাপ করলেই পুরো অ্যাপের ব্যাকগ্রাউন্ড, কার্ড ও নিয়ন গ্লো সাথে সাথে বদলে যাবে।",
+                    text = "Tap any theme to instantly change the entire app's background, cards, and neon glow.",
                     style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.sp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -249,7 +249,7 @@ fun LuxuryThemeItemCard(
                                 color = themeConfig.textPrimary
                             )
                             Text(
-                                text = "📍 Pagda • 🔔 অ্যালার্ম সক্রিয়",
+                                text = "📍 Pagda • 🔔 Alarm Active",
                                 fontSize = 9.sp,
                                 color = themeConfig.textSecondary
                             )

@@ -113,7 +113,7 @@ class CloudSyncManager(
     ) {
         if (!isFirebaseConfigured) {
             withContext(Dispatchers.Main) {
-                onComplete?.invoke(false, "Firebase কনফিগার করা নেই (google-services.json যোগ করুন)")
+                onComplete?.invoke(false, "Firebase is not configured (add google-services.json)")
             }
             return
         }
@@ -127,7 +127,7 @@ class CloudSyncManager(
             }
         }
         withContext(Dispatchers.Main) {
-            onComplete?.invoke(true, "✅ ${account.email} দিয়ে সাইন-ইন সম্পন্ন")
+            onComplete?.invoke(true, "✅ Signed in with ${account.email}")
         }
     }
 
@@ -173,7 +173,7 @@ class CloudSyncManager(
         if (!isFirebaseConfigured) {
             if (!silent) {
                 withContext(Dispatchers.Main) {
-                    onComplete?.invoke(false, "Firebase কনফিগার করা নেই। লোকাল JSON ব্যাকআপ ব্যবহার করুন।")
+                    onComplete?.invoke(false, "Firebase is not configured. Use local JSON backup.")
                 }
             }
             return@withContext
@@ -183,7 +183,7 @@ class CloudSyncManager(
         if (user == null) {
             if (!silent) {
                 withContext(Dispatchers.Main) {
-                    onComplete?.invoke(false, "প্রথমে Google অ্যাকাউন্ট দিয়ে সাইন-ইন করুন")
+                    onComplete?.invoke(false, "Please sign in with your Google account first")
                 }
             }
             return@withContext
@@ -220,16 +220,16 @@ class CloudSyncManager(
                 lastBackupTime = now
                 isSyncing = false
                 if (!silent) {
-                    onComplete?.invoke(true, "☁️ অনলাইন ব্যাকআপ সফল হয়েছে!")
+                    onComplete?.invoke(true, "☁️ Online backup successful!")
                 } else {
                     onComplete?.invoke(true, "")
                 }
             }
         } catch (e: Exception) {
             val errMsg = if (e.message?.contains("permission-denied") == true) {
-                "পারমিশন পাওয়া যায়নি। লোকাল JSON ব্যাকআপ ব্যবহার করুন।"
+                "Permission denied. Use local JSON backup."
             } else {
-                "ব্যাকআপ ব্যর্থ: ${e.localizedMessage ?: e.message}"
+                "Backup failed: ${e.localizedMessage ?: e.message}"
             }
             withContext(Dispatchers.Main) {
                 isSyncing = false
@@ -247,7 +247,7 @@ class CloudSyncManager(
         if (!isFirebaseConfigured) {
             if (!silent) {
                 withContext(Dispatchers.Main) {
-                    onComplete?.invoke(false, "Firebase কনফিগার করা নেই। লোকাল JSON রিস্টোর ব্যবহার করুন।")
+                    onComplete?.invoke(false, "Firebase is not configured. Use local JSON restore.")
                 }
             }
             return@withContext
@@ -257,7 +257,7 @@ class CloudSyncManager(
         if (user == null) {
             if (!silent) {
                 withContext(Dispatchers.Main) {
-                    onComplete?.invoke(false, "প্রথমে Google অ্যাকাউন্ট দিয়ে সাইন-ইন করুন")
+                    onComplete?.invoke(false, "Please sign in with your Google account first")
                 }
             }
             return@withContext
@@ -283,7 +283,7 @@ class CloudSyncManager(
                         withContext(Dispatchers.Main) {
                             isSyncing = false
                             onSettingsRestored?.invoke()
-                            onComplete?.invoke(true, "✅ ক্লাউড থেকে রিস্টোর সফল হয়েছে!")
+                            onComplete?.invoke(true, "✅ Restored from cloud successfully!")
                         }
                         return@withContext
                     }
@@ -293,16 +293,16 @@ class CloudSyncManager(
             withContext(Dispatchers.Main) {
                 isSyncing = false
                 if (!silent) {
-                    onComplete?.invoke(false, "ক্লাউডে কোনো ব্যাকআপ পাওয়া যায়নি।")
+                    onComplete?.invoke(false, "No backup found in the cloud.")
                 } else {
                     onComplete?.invoke(false, "")
                 }
             }
         } catch (e: Exception) {
             val errMsg = if (e.message?.contains("permission-denied") == true) {
-                "পারমিশন পাওয়া যায়নি। লোকাল JSON রিস্টোর ব্যবহার করুন।"
+                "Permission denied. Use local JSON restore."
             } else {
-                "রিস্টোর ব্যর্থ: ${e.localizedMessage ?: e.message}"
+                "Restore failed: ${e.localizedMessage ?: e.message}"
             }
             withContext(Dispatchers.Main) {
                 isSyncing = false

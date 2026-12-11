@@ -144,13 +144,13 @@ fun DayChip(
     themeConfig: AppThemeConfig? = null
 ) {
     val dayName = when (dayNumber) {
-        Calendar.SATURDAY -> "শনি"
-        Calendar.SUNDAY -> "রবি"
-        Calendar.MONDAY -> "সোম"
-        Calendar.TUESDAY -> "মঙ্গল"
-        Calendar.WEDNESDAY -> "বুধ"
-        Calendar.THURSDAY -> "বৃহ"
-        Calendar.FRIDAY -> "শুক্র"
+        Calendar.SATURDAY -> "Sat"
+        Calendar.SUNDAY -> "Sun"
+        Calendar.MONDAY -> "Mon"
+        Calendar.TUESDAY -> "Tue"
+        Calendar.WEDNESDAY -> "Wed"
+        Calendar.THURSDAY -> "Thu"
+        Calendar.FRIDAY -> "Fri"
         else -> ""
     }
 

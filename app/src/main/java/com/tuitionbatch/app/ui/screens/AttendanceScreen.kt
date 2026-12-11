@@ -60,7 +60,7 @@ fun AttendanceScreen(
             containerColor = androidx.compose.ui.graphics.Color.Transparent,
             topBar = {
                 TopAppBar(
-                    title = { Text("দৈনিক ডিজিটাল হাজিরা", fontWeight = FontWeight.Bold, color = themeConfig.textColor) },
+                    title = { Text("Daily Digital Attendance", fontWeight = FontWeight.Bold, color = themeConfig.textColor) },
                     navigationIcon = {
                         IconButton(onClick = onBack) {
                             Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = themeConfig.textColor)
@@ -83,12 +83,12 @@ fun AttendanceScreen(
                 expanded = batchDropdownExpanded,
                 onExpandedChange = { batchDropdownExpanded = !batchDropdownExpanded }
             ) {
-                val currentBatchName = batches.find { it.id == selectedBatchId }?.name ?: "ব্যাচ নির্বাচন করুন"
+                val currentBatchName = batches.find { it.id == selectedBatchId }?.name ?: "Select Batch"
                 OutlinedTextField(
                     value = currentBatchName,
                     onValueChange = {},
                     readOnly = true,
-                    label = { Text("ব্যাচ নির্বাচন করুন") },
+                    label = { Text("Select Batch") },
                     trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = batchDropdownExpanded) },
                     modifier = Modifier
                         .fillMaxWidth()
@@ -133,7 +133,7 @@ fun AttendanceScreen(
                         },
                         shape = RoundedCornerShape(10.dp)
                     ) {
-                        Text("সবাইকে উপস্থিত করুন", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        Text("Mark All Present", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -142,7 +142,7 @@ fun AttendanceScreen(
 
             if (students.isEmpty()) {
                 EmptyPlaceholder(
-                    message = "এই ব্যাচে কোনো শিক্ষার্থী নেই। প্রথমে শিক্ষার্থী যোগ করুন।",
+                    message = "No students in this batch. Add students first.",
                     icon = Icons.Default.FactCheck
                 )
             } else {

@@ -25,7 +25,7 @@ object BackupManager {
 
     fun getLastBackupTime(context: Context): String {
         val prefs = context.getSharedPreferences(BACKUP_PREFS, Context.MODE_PRIVATE)
-        return prefs.getString(KEY_LAST_BACKUP, "এখনো ব্যাকআপ নেওয়া হয়নি") ?: "এখনো ব্যাকআপ নেওয়া হয়নি"
+        return prefs.getString(KEY_LAST_BACKUP, "No backup taken yet") ?: "No backup taken yet"
     }
 
     fun setLastBackupTime(context: Context, timeStr: String) {

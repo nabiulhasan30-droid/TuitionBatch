@@ -72,7 +72,7 @@ fun AddFeeDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "ফি / বেতন গ্রহণ",
+                        text = "Collect Fee / Tuition",
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )
@@ -92,13 +92,13 @@ fun AddFeeDialog(
                     val currentStudentName = if (currentStudent != null) {
                         val bName = batches.find { it.id == currentStudent.batchId }?.name ?: ""
                         "${currentStudent.name} (${bName})"
-                    } else "শিক্ষার্থী নির্বাচন করুন"
+                    } else "Select Student"
 
                     OutlinedTextField(
                         value = currentStudentName,
                         onValueChange = {},
                         readOnly = true,
-                        label = { Text("শিক্ষার্থী") },
+                        label = { Text("Student") },
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = studentDropdownExpanded) },
                         modifier = Modifier
                             .fillMaxWidth()
@@ -112,7 +112,7 @@ fun AddFeeDialog(
                         students.forEach { s ->
                             val bName = batches.find { it.id == s.batchId }?.name ?: ""
                             DropdownMenuItem(
-                                text = { Text("${s.name} (রোল: ${s.rollNumber}) - $bName") },
+                                text = { Text("${s.name} (Roll: ${s.rollNumber}) - $bName") },
                                 onClick = {
                                     selectedStudentId = s.id
                                     studentDropdownExpanded = false
@@ -127,7 +127,7 @@ fun AddFeeDialog(
                 OutlinedTextField(
                     value = monthYear,
                     onValueChange = { monthYear = it },
-                    label = { Text("মাসের নাম (যেমন: November 2026)") },
+                    label = { Text("Month Name (e.g., November 2026)") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp)
@@ -138,7 +138,7 @@ fun AddFeeDialog(
                 OutlinedTextField(
                     value = amountStr,
                     onValueChange = { amountStr = it },
-                    label = { Text("পরিশোধিত ফি (₹)") },
+                    label = { Text("Paid Fee (₹)") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
@@ -148,7 +148,7 @@ fun AddFeeDialog(
                 Spacer(modifier = Modifier.height(12.dp))
 
                 // Payment Method Chips
-                Text("পেমেন্ট মেথড:", style = MaterialTheme.typography.titleMedium.copy(fontSize = 13.sp))
+                Text("Payment Method:", style = MaterialTheme.typography.titleMedium.copy(fontSize = 13.sp))
                 Spacer(modifier = Modifier.height(6.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -168,7 +168,7 @@ fun AddFeeDialog(
                 OutlinedTextField(
                     value = receiptNote,
                     onValueChange = { receiptNote = it },
-                    label = { Text("নোট / ট্রানজাকশন আইডি (ঐচ্ছিক)") },
+                    label = { Text("Note / Transaction ID (Optional)") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp)
@@ -190,7 +190,7 @@ fun AddFeeDialog(
                     shape = RoundedCornerShape(14.dp),
                     enabled = selectedStudentId > 0 && amountStr.isNotBlank()
                 ) {
-                    Text("পেমেন্ট এন্ট্রি সম্পন্ন করুন", fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    Text("Complete Payment Entry", fontSize = 16.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }

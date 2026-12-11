@@ -49,7 +49,7 @@ fun AlarmInfoDialog(
                         )
                         Spacer(modifier = Modifier.width(10.dp))
                         Text(
-                            text = "স্মার্ট ১৫-মিনিট অ্যালার্ম",
+                            text = "Smart 15-Minute Alarm",
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold
                         )
@@ -62,15 +62,15 @@ fun AlarmInfoDialog(
                 Spacer(modifier = Modifier.height(12.dp))
 
                 Text(
-                    text = "🔔 কীভাবে কাজ করে:",
+                    text = "🔔 How it works:",
                     style = MaterialTheme.typography.titleMedium.copy(fontSize = 14.sp),
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary
                 )
                 Text(
-                    text = "• আপনার রুটিনে নির্ধারিত প্রতিটি পড়ার সময়ের ঠিক ১৫ মিনিট আগে উচ্চ-অগ্রাধিকারের সাউন্ড ও ভাইব্রেশনসহ অ্যালার্ম আসবে।\n" +
-                            "• ফোন বন্ধ করে চালু (Reboot) করলেও স্বয়ংক্রিয়ভাবে অ্যালার্ম পুনরায় সেট হয়ে যাবে।\n" +
-                            "• ইন্টারনেট সংযোগ না থাকলেও অফলাইনে নিখুঁতভাবে অ্যালার্ম কাজ করবে।",
+                    text = "• A high-priority alarm with sound and vibration will ring exactly 15 minutes before each scheduled class time in your routine.\n" +
+                            "• Alarms will be automatically rescheduled even if the phone is rebooted.\n" +
+                            "• Alarms work reliably offline even without an internet connection.",
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -83,9 +83,9 @@ fun AlarmInfoDialog(
                         NotificationHelper.showTuitionReminderNotification(
                             context = context,
                             batchId = 9999L,
-                            batchName = "Pagda Batch (টেস্ট)",
-                            subject = "পদার্থবিজ্ঞান",
-                            timeFormatted = "১২:৪০ PM",
+                            batchName = "Pagda Batch (Test)",
+                            subject = "Physics",
+                            timeFormatted = "12:40 PM",
                             location = "Pagda"
                         )
                     },
@@ -94,7 +94,7 @@ fun AlarmInfoDialog(
                 ) {
                     Icon(Icons.Default.NotificationsActive, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(modifier = Modifier.width(8.dp))
-                    Text("এখনই টেস্ট নোটিফিকেশন পাঠান", fontWeight = FontWeight.Bold)
+                    Text("Send Test Notification Now", fontWeight = FontWeight.Bold)
                 }
             }
         }

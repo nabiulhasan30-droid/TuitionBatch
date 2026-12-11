@@ -11,14 +11,14 @@ import androidx.core.content.ContextCompat
 object PhoneCallHelper {
 
     /**
-     * ডাইরেক্ট ফোন কল করার সুবিধা (Direct Phone Calling)
-     * যদি CALL_PHONE পারমিশন থাকে, সরাসরি কল লাগিয়ে দেবে (ACTION_CALL)।
-     * পারমিশন না থাকলে নিরাপদ ফলব্যাক হিসেবে ফোনের ডায়ালপ্যাড ওপেন করবে (ACTION_DIAL)।
+     * Direct Phone Calling
+     * If CALL_PHONE permission is granted, places the call directly (ACTION_CALL).
+     * Otherwise, safely falls back to opening the phone dialer (ACTION_DIAL).
      */
     fun directCall(context: Context, rawPhoneNumber: String) {
         val cleanNumber = rawPhoneNumber.trim().replace(" ", "").replace("-", "")
         if (cleanNumber.isBlank()) {
-            Toast.makeText(context, "ফোন নম্বর পাওয়া যায়নি!", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context, "Phone number not found!", Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -47,7 +47,7 @@ object PhoneCallHelper {
                 }
                 context.startActivity(dialIntent)
             } catch (ex: Exception) {
-                Toast.makeText(context, "কল করা সম্ভব হয়নি: ${ex.message}", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "Unable to place call: ${ex.message}", Toast.LENGTH_SHORT).show()
             }
         }
     }

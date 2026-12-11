@@ -87,15 +87,15 @@ object NotificationHelper {
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle("🔔 সামনে ব্যাচ আসছে: $batchName")
-            .setContentText("১৫ মিনিট বাকি • সময়: $timeFormatted • স্থান: $location")
+            .setContentTitle("🔔 Upcoming Batch: $batchName")
+            .setContentText("15 mins left • Time: $timeFormatted • Location: $location")
             .setStyle(
                 NotificationCompat.BigTextStyle().bigText(
-                    "⚠️ সামনে ব্যাচ আসছে!\n" +
-                            "১৫ মিনিট পরেই $batchName ব্যাচের পড়া শুরু হবে।\n\n" +
-                            "🕒 সময়: $timeFormatted\n" +
-                            "📍 স্থান: $location\n" +
-                            "📖 বিষয়: $subject"
+                    "⚠️ Upcoming Batch!\n" +
+                            "$batchName batch class starts in 15 minutes.\n\n" +
+                            "🕒 Time: $timeFormatted\n" +
+                            "📍 Location: $location\n" +
+                            "📖 Subject: $subject"
                 )
             )
             .setPriority(NotificationCompat.PRIORITY_HIGH)
@@ -105,7 +105,7 @@ object NotificationHelper {
             .setVibrate(longArrayOf(0, 400, 200, 400))
             .setAutoCancel(true)
             .setContentIntent(pendingIntent)
-            .addAction(R.drawable.ic_notification, "অ্যাপ খুলুন", pendingIntent)
+            .addAction(R.drawable.ic_notification, "Open App", pendingIntent)
             .build()
 
         val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
@@ -133,16 +133,16 @@ object NotificationHelper {
         val soundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
 
         val title = if (holiday.isPublicHoliday) {
-            "🎉 আজ ${holiday.name} (পশ্চিমবঙ্গে সরকারি ছুটি)"
+            "🎉 Today is ${holiday.name} (West Bengal Public Holiday)"
         } else {
-            "✨ আজ ${holiday.name}"
+            "✨ Today is ${holiday.name}"
         }
 
         val bigText = buildString {
             if (holiday.isPublicHoliday) {
-                append("🔴 পশ্চিমবঙ্গে আজ সরকারি ছুটি!\n\n")
+                append("🔴 Public Holiday in West Bengal today!\n\n")
             } else {
-                append("✨ উৎসব ও তাৎপর্যপূর্ণ দিবস\n\n")
+                append("✨ Festival & Significant Day\n\n")
             }
             append("📅 ${holiday.name} (${holiday.englishName})\n\n")
             append(holiday.description)
@@ -159,7 +159,7 @@ object NotificationHelper {
             .setSound(soundUri)
             .setAutoCancel(true)
             .setContentIntent(pendingIntent)
-            .addAction(R.drawable.ic_notification, "ক্যালেন্ডার দেখুন", pendingIntent)
+            .addAction(R.drawable.ic_notification, "View Calendar", pendingIntent)
             .build()
 
         val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager

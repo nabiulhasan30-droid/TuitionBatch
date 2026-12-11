@@ -62,8 +62,8 @@ object ThemeManager {
         // 1. Deep Cyber Midnight
         AppThemeConfig(
             id = 0,
-            name = "সাইবার মিডনাইট (Cyber Midnight)",
-            subtitle = "গভীর মহাকাশ ও ইলেকট্রিক সায়ান নিয়ন",
+            name = "Cyber Midnight",
+            subtitle = "Deep space & electric cyan neon",
             isDark = true,
             primary = Color(0xFF00F0FF),      // Cyber Cyan
             secondary = Color(0xFF818CF8),    // Indigo
@@ -100,8 +100,8 @@ object ThemeManager {
         // 2. Royal Aurora (Northern Lights)
         AppThemeConfig(
             id = 1,
-            name = "রয়্যাল অরোরা (Royal Aurora)",
-            subtitle = "নর্দার্ন লাইটসের সবুজ তরঙ্গ ও গোল্ড",
+            name = "Royal Aurora",
+            subtitle = "Northern lights emerald waves & gold",
             isDark = true,
             primary = Color(0xFF10B981),      // Emerald Glow
             secondary = Color(0xFF06B6D4),    // Teal
@@ -138,8 +138,8 @@ object ThemeManager {
         // 3. Cosmic Nebula (Galaxy Violet)
         AppThemeConfig(
             id = 2,
-            name = "কসমিক নেবুলা (Cosmic Nebula)",
-            subtitle = "গ্যালাক্সি ভায়োলেট ও নিয়ন ম্যাজেন্টা ডাস্ট",
+            name = "Cosmic Nebula",
+            subtitle = "Galaxy violet & neon magenta dust",
             isDark = true,
             primary = Color(0xFFC084FC),      // Lavender Neon
             secondary = Color(0xFFF472B6),    // Pink Neon
@@ -176,8 +176,8 @@ object ThemeManager {
         // 4. Sunset Crimson Horizon
         AppThemeConfig(
             id = 3,
-            name = "সানসেট হরাইজন (Sunset Horizon)",
-            subtitle = "গোধূলির উষ্ণ কোরাল, লাল ও সোনালি আভা",
+            name = "Sunset Horizon",
+            subtitle = "Warm twilight coral, crimson & golden glow",
             isDark = true,
             primary = Color(0xFFFB923C),      // Warm Orange
             secondary = Color(0xFFF43F5E),    // Crimson Rose
@@ -214,8 +214,8 @@ object ThemeManager {
         // 5. Deep Sapphire Abyss
         AppThemeConfig(
             id = 4,
-            name = "স্যাফায়ার ওশান (Sapphire Ocean)",
-            subtitle = "গভীর সমুদ্রের নীল ও মায়াবী একোয়া আলো",
+            name = "Sapphire Ocean",
+            subtitle = "Deep ocean blue & mystical aqua glow",
             isDark = true,
             primary = Color(0xFF38BDF8),      // Ocean Blue
             secondary = Color(0xFF818CF8),    // Deep Marine
@@ -252,8 +252,8 @@ object ThemeManager {
         // 6. Imperial Obsidian & Royal Gold
         AppThemeConfig(
             id = 5,
-            name = "অবসিডিয়ান গোল্ড (Obsidian Gold)",
-            subtitle = "লাক্সারি কার্বন ব্ল্যাক ও ব্রাশড খাঁটি গোল্ড",
+            name = "Obsidian Gold",
+            subtitle = "Luxury carbon black & brushed pure gold",
             isDark = true,
             primary = Color(0xFFF59E0B),      // Pure Gold
             secondary = Color(0xFFFDE68A),    // Champagne
@@ -290,8 +290,8 @@ object ThemeManager {
         // 7. Tokyo Cyberpunk Synthwave
         AppThemeConfig(
             id = 6,
-            name = "সাইবারপাংক নিয়ন (Cyberpunk Synthwave)",
-            subtitle = "টোকিও নিয়ন গ্রিড, ইলেকট্রিক হট পিংক",
+            name = "Cyberpunk Synthwave",
+            subtitle = "Tokyo neon grid & electric hot pink",
             isDark = true,
             primary = Color(0xFFFF0055),      // Hot Pink Neon
             secondary = Color(0xFF00F0FF),    // Cyan Neon
@@ -328,8 +328,8 @@ object ThemeManager {
         // 8. Titanium Rainbow Prism
         AppThemeConfig(
             id = 7,
-            name = "টাইটানিয়াম প্রিজম (Titanium Prism)",
-            subtitle = "বহুবর্ণ স্পেকট্রাম, সায়ান ও নিয়ন ভায়োলেট আলো",
+            name = "Titanium Prism",
+            subtitle = "Multicolor spectrum, cyan & neon violet glow",
             isDark = true,
             primary = Color(0xFF38BDF8),      // Electric Cyan
             secondary = Color(0xFFA855F7),    // Neon Violet
@@ -366,8 +366,8 @@ object ThemeManager {
         // 9. Mystic Emerald Forest
         AppThemeConfig(
             id = 8,
-            name = "এমারেল্ড ভেলভেট (Mystic Emerald)",
-            subtitle = "রহস্যময় অরণ্যের ডার্ক গ্রিন ও জোনাকির আলো",
+            name = "Mystic Emerald",
+            subtitle = "Mystic forest dark green & firefly glow",
             isDark = true,
             primary = Color(0xFF34D399),      // Mint Glow
             secondary = Color(0xFFA7F3D0),    // Pastel Mint
@@ -404,8 +404,8 @@ object ThemeManager {
         // 10. Crystal Frost Glass (Light Luxury)
         AppThemeConfig(
             id = 9,
-            name = "ক্রিস্টাল ফ্রস্ট গ্লাস (Crystal Frost Light)",
-            subtitle = "হিমশীতল কাচের আলো ও রাজকীয় ব্লু অ্যাকসেন্ট",
+            name = "Crystal Frost Light",
+            subtitle = "Icy frosted glass & royal blue accents",
             isDark = false,
             primary = Color(0xFF1D4ED8),      // Royal Sapphire
             secondary = Color(0xFF0284C7),    // Sky Cyan

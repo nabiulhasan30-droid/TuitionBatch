@@ -36,7 +36,7 @@ fun AddEditBatchDialog(
     var subject by remember { mutableStateOf(initialBatch?.subject ?: "") }
     var grade by remember { mutableStateOf(initialBatch?.grade ?: "") }
     var monthlyFeeStr by remember { mutableStateOf(initialBatch?.monthlyFee?.let { if (it > 0) it.toInt().toString() else "" } ?: "") }
-    var location by remember { mutableStateOf(initialBatch?.location ?: "অফলাইন / বাসা") }
+    var location by remember { mutableStateOf(initialBatch?.location ?: "Offline / Home") }
 
     var selectedDays by remember {
         mutableStateOf(initialBatch?.daysOfWeek ?: listOf(Calendar.SATURDAY, Calendar.MONDAY, Calendar.WEDNESDAY))
@@ -48,13 +48,13 @@ fun AddEditBatchDialog(
 
     val presetColors = listOf("#1E40AF", "#0284C7", "#059669", "#D97706", "#DC2626", "#7C3AED", "#DB2777")
     val daysList = listOf(
-        Pair(Calendar.SATURDAY, "শনি"),
-        Pair(Calendar.SUNDAY, "রবি"),
-        Pair(Calendar.MONDAY, "সোম"),
-        Pair(Calendar.TUESDAY, "মঙ্গল"),
-        Pair(Calendar.WEDNESDAY, "বুধ"),
-        Pair(Calendar.THURSDAY, "বৃহঃ"),
-        Pair(Calendar.FRIDAY, "শুক্র")
+        Pair(Calendar.SATURDAY, "Sat"),
+        Pair(Calendar.SUNDAY, "Sun"),
+        Pair(Calendar.MONDAY, "Mon"),
+        Pair(Calendar.TUESDAY, "Tue"),
+        Pair(Calendar.WEDNESDAY, "Wed"),
+        Pair(Calendar.THURSDAY, "Thu"),
+        Pair(Calendar.FRIDAY, "Fri")
     )
 
     Dialog(onDismissRequest = onDismiss) {
@@ -78,7 +78,7 @@ fun AddEditBatchDialog(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = if (initialBatch == null) "নতুন ব্যাচ তৈরি করুন" else "ব্যাচ তথ্য পরিবর্তন",
+                        text = if (initialBatch == null) "Create New Batch" else "Edit Batch Info",
                         style = MaterialTheme.typography.titleLarge,
                         fontWeight = FontWeight.Bold
                     )
@@ -93,7 +93,7 @@ fun AddEditBatchDialog(
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("ব্যাচের নাম (যেমন: Class 10 Physics Morning)") },
+                    label = { Text("Batch Name (e.g., Class 10 Physics Morning)") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp)
@@ -105,7 +105,7 @@ fun AddEditBatchDialog(
                     OutlinedTextField(
                         value = subject,
                         onValueChange = { subject = it },
-                        label = { Text("বিষয় (যেমন: পদার্থবিজ্ঞান)") },
+                        label = { Text("Subject (e.g., Physics)") },
                         singleLine = true,
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(12.dp)
@@ -113,7 +113,7 @@ fun AddEditBatchDialog(
                     OutlinedTextField(
                         value = grade,
                         onValueChange = { grade = it },
-                        label = { Text("ক্লাস (যেমন: ১০ম)") },
+                        label = { Text("Class (e.g., 10th)") },
                         singleLine = true,
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(12.dp)
@@ -124,7 +124,7 @@ fun AddEditBatchDialog(
 
                 // Days Selection
                 Text(
-                    text = "পড়ার দিনসমূহ:",
+                    text = "Class Days:",
                     style = MaterialTheme.typography.titleMedium.copy(fontSize = 14.sp),
                     fontWeight = FontWeight.SemiBold
                 )
@@ -179,7 +179,7 @@ fun AddEditBatchDialog(
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = "পড়ার সময়: ${AlarmScheduler.formatTime(hour, minute)}",
+                                text = "Class Time: ${AlarmScheduler.formatTime(hour, minute)}",
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.primary,
                                 fontWeight = FontWeight.Bold
@@ -187,7 +187,7 @@ fun AddEditBatchDialog(
                         }
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = "🔔 পড়ার ১৫ মিনিট আগে স্বয়ংক্রিয়ভাবে নোটিফিকেশন আসবে।",
+                            text = "🔔 Notification will arrive automatically 15 minutes before class.",
                             style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.sp),
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -198,7 +198,7 @@ fun AddEditBatchDialog(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Text("ঘণ্টা:", style = MaterialTheme.typography.labelSmall)
+                            Text("Hour:", style = MaterialTheme.typography.labelSmall)
                             Slider(
                                 value = hour.toFloat(),
                                 onValueChange = { hour = it.toInt() },
@@ -212,12 +212,12 @@ fun AddEditBatchDialog(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Text("মিনিট:", style = MaterialTheme.typography.labelSmall)
+                            Text("Minute:", style = MaterialTheme.typography.labelSmall)
                             listOf(0, 15, 30, 45).forEach { minVal ->
                                 FilterChip(
                                     selected = minute == minVal,
                                     onClick = { minute = minVal },
-                                    label = { Text("${minVal}মি") }
+                                    label = { Text("${minVal}m") }
                                 )
                             }
                         }
@@ -230,7 +230,7 @@ fun AddEditBatchDialog(
                     OutlinedTextField(
                         value = monthlyFeeStr,
                         onValueChange = { monthlyFeeStr = it },
-                        label = { Text("মাসিক ফি (₹)") },
+                        label = { Text("Monthly Fee (₹)") },
                         singleLine = true,
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(12.dp)
@@ -238,7 +238,7 @@ fun AddEditBatchDialog(
                     OutlinedTextField(
                         value = location,
                         onValueChange = { location = it },
-                        label = { Text("স্থান / লিংক") },
+                        label = { Text("Location / Link") },
                         singleLine = true,
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(12.dp)
@@ -249,7 +249,7 @@ fun AddEditBatchDialog(
 
                 // Color Tag Picker
                 Text(
-                    text = "ব্যাচ কালার কোড:",
+                    text = "Batch Color Code:",
                     style = MaterialTheme.typography.titleMedium.copy(fontSize = 13.sp),
                     fontWeight = FontWeight.SemiBold
                 )
@@ -312,7 +312,7 @@ fun AddEditBatchDialog(
                     enabled = name.isNotBlank() && selectedDays.isNotEmpty()
                 ) {
                     Text(
-                        text = if (initialBatch == null) "ব্যাচ সংরক্ষণ করুন" else "আপডেট সংরক্ষণ করুন",
+                        text = if (initialBatch == null) "Save Batch" else "Save Update",
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold
                     )

@@ -160,7 +160,7 @@ fun WestBengalCalendarDialog(
 
                             Column {
                                 Text(
-                                    text = "পশ্চিমবঙ্গ চিরস্থায়ী পঞ্জিকা",
+                                    text = "West Bengal Perpetual Calendar",
                                     style = MaterialTheme.typography.titleMedium.copy(
                                         fontWeight = FontWeight.ExtraBold,
                                         fontSize = 17.sp
@@ -168,7 +168,7 @@ fun WestBengalCalendarDialog(
                                     color = themeConfig.textPrimary
                                 )
                                 Text(
-                                    text = "ইংরেজি • বঙ্গাব্দ • হিজরি ও পূর্ণাঙ্গ উৎসব বিবরণ",
+                                    text = "Gregorian • Bengali • Hijri & Complete Festival Guide",
                                     style = MaterialTheme.typography.labelSmall.copy(
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.Medium
@@ -295,9 +295,9 @@ fun WestBengalCalendarDialog(
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         val tabItems = listOf(
-                            CalendarViewTab.GRID to "📅 ক্যালেন্ডার",
-                            CalendarViewTab.MONTH_HOLIDAYS to "🎉 এই মাসের ছুটি (${monthHolidays.size})",
-                            CalendarViewTab.YEAR_HOLIDAYS to "🏛️ সরকারি ছুটি (${annualHolidays.size})"
+                            CalendarViewTab.GRID to "📅 Calendar",
+                            CalendarViewTab.MONTH_HOLIDAYS to "🎉 Month Holidays (${monthHolidays.size})",
+                            CalendarViewTab.YEAR_HOLIDAYS to "🏛️ Govt Holidays (${annualHolidays.size})"
                         )
 
                         tabItems.forEach { (tab, title) ->
@@ -355,7 +355,7 @@ fun WestBengalCalendarDialog(
                         CalendarViewTab.MONTH_HOLIDAYS -> {
                             HolidaysListContent(
                                 holidays = monthHolidays,
-                                emptyMessage = "এই মাসে কোনো সরকারি বা বিশেষ ছুটি নেই।",
+                                emptyMessage = "No public or special holidays this month.",
                                 themeConfig = themeConfig,
                                 onSelectHoliday = { date, holiday ->
                                     dialogDetailHoliday = date to holiday
@@ -365,7 +365,7 @@ fun WestBengalCalendarDialog(
                         CalendarViewTab.YEAR_HOLIDAYS -> {
                             HolidaysListContent(
                                 holidays = annualHolidays,
-                                emptyMessage = "বাৎসরিক সরকারি ছুটি পাওয়া যায়নি।",
+                                emptyMessage = "No annual public holidays found.",
                                 themeConfig = themeConfig,
                                 onSelectHoliday = { date, holiday ->
                                     dialogDetailHoliday = date to holiday
@@ -404,13 +404,13 @@ private fun CalendarGridContent(
     Column(modifier = Modifier.fillMaxSize()) {
         // Weekday Header Bar: SAT, SUN, MON, TUE, WED, THU, FRI (English + Bengali)
         val weekHeaders = listOf(
-            DayOfWeek.SATURDAY to ("SAT" to "শনি"),
-            DayOfWeek.SUNDAY to ("SUN" to "রবি"),
-            DayOfWeek.MONDAY to ("MON" to "সোম"),
-            DayOfWeek.TUESDAY to ("TUE" to "মঙ্গল"),
-            DayOfWeek.WEDNESDAY to ("WED" to "বুধ"),
-            DayOfWeek.THURSDAY to ("THU" to "বৃহ"),
-            DayOfWeek.FRIDAY to ("FRI" to "শুক্র")
+            DayOfWeek.SATURDAY to ("SAT" to "Sat"),
+            DayOfWeek.SUNDAY to ("SUN" to "Sun"),
+            DayOfWeek.MONDAY to ("MON" to "Mon"),
+            DayOfWeek.TUESDAY to ("TUE" to "Tue"),
+            DayOfWeek.WEDNESDAY to ("WED" to "Wed"),
+            DayOfWeek.THURSDAY to ("THU" to "Thu"),
+            DayOfWeek.FRIDAY to ("FRI" to "Fri")
         )
 
         Row(
@@ -539,14 +539,14 @@ private fun CalendarGridContent(
                                     verticalArrangement = Arrangement.Center
                                 ) {
                                     if (hasHolidayOrEvent && holidayIcon != null) {
-                                        // 🌟 ২. যেখানে ছুটির দিন বা অনুষ্ঠান থাকে সেখানে ওই সংক্রান্ত ছবি/আইকন
+                                        // 🌟 2. Show festival/holiday icon on holiday or event dates
                                         Text(
                                             text = holidayIcon,
                                             fontSize = 13.sp,
                                             lineHeight = 14.sp
                                         )
 
-                                        // এবং এর নিচে ইংরেজি তারিখ
+                                        // English date below it
                                         Text(
                                             text = dayData.englishDay.toString(),
                                             style = MaterialTheme.typography.bodySmall.copy(
@@ -556,7 +556,7 @@ private fun CalendarGridContent(
                                             color = if (isPublicHoliday) Color(0xFFEF4444) else themeConfig.accent
                                         )
                                     } else {
-                                        // সাধারণ দিনে: ইংরেজি তারিখ (English Digits)
+                                        // Regular days: English date (English Digits)
                                         Text(
                                             text = dayData.englishDay.toString(),
                                             style = MaterialTheme.typography.bodyMedium.copy(
@@ -571,7 +571,7 @@ private fun CalendarGridContent(
                                             }
                                         )
 
-                                        // নিচে বাংলা তারিখ
+                                        // Bengali date below
                                         Text(
                                             text = DateHelper.toBengaliDigits(dayData.bengaliDate.day),
                                             style = MaterialTheme.typography.labelSmall.copy(
@@ -620,7 +620,7 @@ private fun CalendarGridContent(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Column {
-                            // ইংরেজি তারিখ
+                            // English date
                             Text(
                                 text = "${DateHelper.getEnglishFormattedDate(selectedDate)} (${selectedDate.dayOfWeek.name.lowercase().replaceFirstChar { it.uppercase() }})",
                                 style = MaterialTheme.typography.titleMedium.copy(
@@ -632,7 +632,7 @@ private fun CalendarGridContent(
 
                             Spacer(modifier = Modifier.height(2.dp))
 
-                            // বাংলা ও আরবি তারিখ
+                            // Bengali & Arabic Hijri dates
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -700,7 +700,7 @@ private fun CalendarGridContent(
                                         contentColor = Color.White
                                     ) {
                                         Text(
-                                            text = "বিস্তারিত দেখুন ➔",
+                                            text = "View Details ➔",
                                             style = MaterialTheme.typography.labelSmall.copy(
                                                 fontSize = 10.sp,
                                                 fontWeight = FontWeight.Bold
@@ -738,7 +738,7 @@ private fun CalendarGridContent(
                             )
                             Column {
                                 Text(
-                                    text = if (isSunday) "রবিবার (সাপ্তাহিক ছুটি)" else "নিয়মিত কার্যদিবস",
+                                    text = if (isSunday) "Sunday (Weekly Off)" else "Regular Working Day",
                                     style = MaterialTheme.typography.bodyMedium.copy(
                                         fontWeight = FontWeight.Bold,
                                         fontSize = 13.sp
@@ -746,8 +746,8 @@ private fun CalendarGridContent(
                                     color = themeConfig.textPrimary
                                 )
                                 Text(
-                                    text = if (isSunday) "সাপ্তাহিক ছুটির দিন। ব্যাচের সময়সূচি অনুসারে ক্লাস পরিচালিত হবে।"
-                                    else "আজ কোনো সরকারি ছুটি নেই। নিয়মিত টিউশন ব্যাচ ও পড়াশোনা চলবে।",
+                                    text = if (isSunday) "Weekly off day. Classes will run as per batch schedule."
+                                    else "No public holiday today. Regular tuition batches and classes will continue.",
                                     style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
                                     color = themeConfig.textSecondary
                                 )
@@ -898,7 +898,7 @@ private fun HolidaysListContent(
 }
 
 /**
- * ২. বিস্তারিত উৎসব ও ছুটির ডায়ালগ (Full In-Depth Holiday & Festival Details)
+ * 2. Full In-Depth Holiday & Festival Details Dialog
  */
 @Composable
 private fun HolidayDetailDialog(
@@ -1080,29 +1080,29 @@ private fun HolidayDetailDialog(
                             contentColor = Color.White
                         ) {
                             Text(
-                                text = if (isPub) "🏛️ পশ্চিমবঙ্গ সরকারের এন.আই. অ্যাক্ট সরকারি ছুটি"
-                                else "🎉 উৎসব ও বিশেষ শ্রদ্ধার্ঘ্য দিবস",
+                                text = if (isPub) "🏛️ West Bengal Govt. N.I. Act Public Holiday"
+                                else "🎉 Festival & Special Observance",
                                 style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold, fontSize = 11.5.sp),
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
                             )
                         }
                     }
 
-                    // 1. মূল বিবরণ
+                    // 1. Main Description
                     item {
                         DetailSectionCard(
-                            title = "📌 সারসংক্ষেপ",
+                            title = "📌 Overview",
                             icon = Icons.Default.Info,
                             content = holiday.description,
                             themeConfig = themeConfig
                         )
                     }
 
-                    // 2. ইতিহাস ও পৌরাণিক উৎস
+                    // 2. History & Origin
                     if (holiday.originAndHistory.isNotBlank()) {
                         item {
                             DetailSectionCard(
-                                title = "📜 উৎপত্তি ও ঐতিহাসিক পটভূমি",
+                                title = "📜 Origin & Historical Background",
                                 icon = Icons.Default.HistoryEdu,
                                 content = holiday.originAndHistory,
                                 themeConfig = themeConfig
@@ -1110,11 +1110,11 @@ private fun HolidayDetailDialog(
                         }
                     }
 
-                    // 3. কেন এই দিনটি পালিত হয় / মূল তাৎপর্য
+                    // 3. Why it is celebrated / Core significance
                     if (holiday.significance.isNotBlank()) {
                         item {
                             DetailSectionCard(
-                                title = "🌟 কেন পালিত হয় ও এর মাহাত্ম্য",
+                                title = "🌟 Significance & Importance",
                                 icon = Icons.Default.Stars,
                                 content = holiday.significance,
                                 themeConfig = themeConfig
@@ -1122,11 +1122,11 @@ private fun HolidayDetailDialog(
                         }
                     }
 
-                    // 4. কীভাবে পালিত হয় ও ঐতিহ্য
+                    // 4. How it is celebrated & traditions
                     if (holiday.celebrationStyle.isNotBlank()) {
                         item {
                             DetailSectionCard(
-                                title = "🎊 উদযাপনের ঐতিহ্য ও বিশেষ রীতি",
+                                title = "🎊 Traditions & Celebration Style",
                                 icon = Icons.Default.Celebration,
                                 content = holiday.celebrationStyle,
                                 themeConfig = themeConfig
@@ -1134,10 +1134,10 @@ private fun HolidayDetailDialog(
                         }
                     }
 
-                    // 5. স্কুল-কলেজ ও টিউশন ব্যাচের দিকনির্দেশনা
+                    // 5. School, College & Tuition Batch Status
                     item {
                         DetailSectionCard(
-                            title = "🏫 স্কুল-কলেজ ও টিউশন সংক্রান্ত তথ্য",
+                            title = "🏫 School, College & Tuition Status",
                             icon = Icons.Default.School,
                             content = holiday.academicStatus,
                             themeConfig = themeConfig
@@ -1160,7 +1160,7 @@ private fun HolidayDetailDialog(
                             val notice = WestBengalCalendarHelper.getHolidayNoticeText(holiday, date)
                             val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                             clipboard.setPrimaryClip(ClipData.newPlainText("Tuition Holiday Notice", notice))
-                            Toast.makeText(context, "✅ ছুটির নোটিশ কপি করা হয়েছে! ছাত্র/অভিভাবকদের পাঠাতে পারবেন।", Toast.LENGTH_LONG).show()
+                            Toast.makeText(context, "✅ Holiday notice copied! Ready to send to students and parents.", Toast.LENGTH_LONG).show()
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = themeConfig.primary),
                         shape = RoundedCornerShape(12.dp),
@@ -1175,7 +1175,7 @@ private fun HolidayDetailDialog(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "📢 টিউশন ছুটির নোটিশ তৈরি ও কপি করুন",
+                            text = "📢 Generate & Copy Tuition Holiday Notice",
                             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold)
                         )
                     }

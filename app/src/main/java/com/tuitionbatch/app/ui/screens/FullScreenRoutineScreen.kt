@@ -47,15 +47,15 @@ fun FullScreenRoutineScreen(
     val activeBatches by viewModel.activeBatches.collectAsState()
     val allStudents by viewModel.allStudents.collectAsState()
 
-    // ৪. বার গুলো সুন্দর স্টাইলিশ বাংলায় শর্ট ফর্ম এ (শনি, রবি, সোম, মঙ্গল, বুধ, বৃহ, শুক্র)
+    // 4. Short weekday names (Sat, Sun, Mon, Tue, Wed, Thu, Fri)
     val daysList = listOf(
-        Pair(Calendar.SATURDAY, "শনি"),
-        Pair(Calendar.SUNDAY, "রবি"),
-        Pair(Calendar.MONDAY, "সোম"),
-        Pair(Calendar.TUESDAY, "মঙ্গল"),
-        Pair(Calendar.WEDNESDAY, "বুধ"),
-        Pair(Calendar.THURSDAY, "বৃহ"),
-        Pair(Calendar.FRIDAY, "শুক্র")
+        Pair(Calendar.SATURDAY, "Sat"),
+        Pair(Calendar.SUNDAY, "Sun"),
+        Pair(Calendar.MONDAY, "Mon"),
+        Pair(Calendar.TUESDAY, "Tue"),
+        Pair(Calendar.WEDNESDAY, "Wed"),
+        Pair(Calendar.THURSDAY, "Thu"),
+        Pair(Calendar.FRIDAY, "Fri")
     )
 
     val todayCalendarDay = remember { Calendar.getInstance().get(Calendar.DAY_OF_WEEK) }
@@ -74,7 +74,7 @@ fun FullScreenRoutineScreen(
         Calendar.getInstance().apply { timeInMillis = currentTimeMillis }
     }
 
-    // ২. সবার উপরে ইংরেজি তারিখের নিচে বাংলা তারিখ মাস ও আরবি তারিখ মাস (পশ্চিমবঙ্গীয় নিয়ম)
+    // 2. Bengali and Hijri calendar dates below the Gregorian date at the top (West Bengal convention)
     val englishDateStr = remember(currentTimeMillis) {
         DateHelper.getEnglishDate(todayCal)
     }
@@ -126,7 +126,7 @@ fun FullScreenRoutineScreen(
                         )
                     }
 
-                    // ১. তিনটি তারিখ একসাথে একটি স্টাইলিশ অসাধারণ বাক্সে (Header Date Trio Box)
+                    // 1. All three dates together in a stylish header box (Header Date Trio Box)
                     Surface(
                         modifier = Modifier
                             .weight(1f)
@@ -160,7 +160,7 @@ fun FullScreenRoutineScreen(
                                 )
                                 .padding(horizontal = 6.dp, vertical = 4.dp)
                         ) {
-                            // ইংরেজি তারিখ
+                            // Gregorian date
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.Center
@@ -187,13 +187,13 @@ fun FullScreenRoutineScreen(
 
                             Spacer(modifier = Modifier.height(2.5.dp))
 
-                            // বাংলা ও আরবি তারিখ ক্যাপসুল
+                            // Bengali & Hijri date capsule
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.Center,
                                 modifier = Modifier.fillMaxWidth()
                             ) {
-                                // পশ্চিমবঙ্গীয় বাংলা তারিখ
+                                // West Bengal Bengali date
                                 Box(
                                     modifier = Modifier
                                         .clip(RoundedCornerShape(5.dp))
@@ -219,7 +219,7 @@ fun FullScreenRoutineScreen(
 
                                 Spacer(modifier = Modifier.width(4.dp))
 
-                                // আরবি হিজরি তারিখ
+                                // Arabic Hijri date
                                 Box(
                                     modifier = Modifier
                                         .clip(RoundedCornerShape(5.dp))
@@ -277,7 +277,7 @@ fun FullScreenRoutineScreen(
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
-                                text = "পঞ্জিকা",
+                                text = "Panjika",
                                 style = MaterialTheme.typography.labelMedium.copy(
                                     fontWeight = FontWeight.ExtraBold,
                                     fontSize = 11.5.sp,
@@ -290,7 +290,7 @@ fun FullScreenRoutineScreen(
                 }
             }
 
-            // ৪. বার গুলো সুন্দর স্টাইলিশ শর্ট ফর্ম এ (সোম, বুধ, বৃহ, শুক্র)
+            // 4. Short weekday chips (Mon, Wed, Thu, Fri)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -358,7 +358,7 @@ fun FullScreenRoutineScreen(
             ) {
                 if (dayBatches.isEmpty()) {
                     EmptyPlaceholder(
-                        message = "${daysList.find { it.first == selectedDay }?.second}-বারে কোনো ব্যাচ নেই। মেন্যু থেকে নতুন ব্যাচ যোগ করতে পারেন।",
+                        message = "No batches on ${daysList.find { it.first == selectedDay }?.second}. You can add a new batch from the menu.",
                         icon = Icons.Default.EventBusy
                     )
                 } else {
@@ -471,7 +471,7 @@ fun FullRoutineCard(
                 .fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // ১. সময় (Time Capsule)
+            // 1. Time (Time Capsule)
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(14.dp))
@@ -518,12 +518,12 @@ fun FullRoutineCard(
 
             Spacer(modifier = Modifier.width(12.dp))
 
-            // ২. ব্যাচের নাম & ৩. জায়গা (Center Column)
+            // 2. Batch name & 3. Location (Center Column)
             Column(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.Center
             ) {
-                // ব্যাচ এর নাম
+                // Batch name
                 Text(
                     text = batch.name,
                     style = MaterialTheme.typography.titleMedium.copy(
@@ -538,7 +538,7 @@ fun FullRoutineCard(
 
                 Spacer(modifier = Modifier.height(3.dp))
 
-                // জায়গা
+                // Location
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         Icons.Default.LocationOn,
@@ -548,7 +548,7 @@ fun FullRoutineCard(
                     )
                     Spacer(modifier = Modifier.width(3.dp))
                     Text(
-                        text = batch.location.ifBlank { "নির্দিষ্ট স্থান নেই" },
+                        text = batch.location.ifBlank { "No location specified" },
                         style = MaterialTheme.typography.bodyMedium.copy(
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Medium
@@ -562,7 +562,7 @@ fun FullRoutineCard(
 
             Spacer(modifier = Modifier.width(8.dp))
 
-            // ৪. ফোন এর বাটন (Phone call button)
+            // 4. Phone call button
             IconButton(
                 onClick = onCall,
                 modifier = Modifier
@@ -573,7 +573,7 @@ fun FullRoutineCard(
             ) {
                 Icon(
                     Icons.Default.Call,
-                    contentDescription = "কল করুন",
+                    contentDescription = "Call",
                     tint = themeConfig.primary,
                     modifier = Modifier.size(20.dp)
                 )
