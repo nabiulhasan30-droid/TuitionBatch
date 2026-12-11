@@ -1,5 +1,7 @@
 package com.tuitionbatch.app.ui.screens
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -7,10 +9,10 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Alarm
-import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -18,9 +20,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.tuitionbatch.app.data.local.entity.BatchEntity
 import com.tuitionbatch.app.notification.AlarmScheduler
 import java.util.Calendar
@@ -35,16 +39,30 @@ fun AddEditBatchDialog(
     var name by remember { mutableStateOf(initialBatch?.name ?: "") }
     var subject by remember { mutableStateOf(initialBatch?.subject ?: "") }
     var grade by remember { mutableStateOf(initialBatch?.grade ?: "") }
-    var monthlyFeeStr by remember { mutableStateOf(initialBatch?.monthlyFee?.let { if (it > 0) it.toInt().toString() else "" } ?: "") }
+    var monthlyFeeStr by remember {
+        mutableStateOf(initialBatch?.monthlyFee?.let { if (it > 0) it.toInt().toString() else "" } ?: "")
+    }
     var location by remember { mutableStateOf(initialBatch?.location ?: "Offline / Home") }
+    var durationMinutes by remember { mutableIntStateOf(initialBatch?.durationMinutes ?: 60) }
 
     var selectedDays by remember {
         mutableStateOf(initialBatch?.daysOfWeek ?: listOf(Calendar.SATURDAY, Calendar.MONDAY, Calendar.WEDNESDAY))
     }
 
-    var hour by remember { mutableIntStateOf(initialBatch?.startTimeHour ?: 8) }
-    var minute by remember { mutableIntStateOf(initialBatch?.startTimeMinute ?: 0) }
+    var defaultHour by remember { mutableIntStateOf(initialBatch?.startTimeHour ?: 8) }
+    var defaultMinute by remember { mutableIntStateOf(initialBatch?.startTimeMinute ?: 0) }
+
+    var useCustomDayTimes by remember {
+        mutableStateOf(initialBatch?.dayTimes?.isNotEmpty() == true)
+    }
+    var perDayTimes by remember {
+        mutableStateOf(initialBatch?.dayTimes ?: emptyMap())
+    }
+
     var selectedColor by remember { mutableStateOf(initialBatch?.colorHex ?: "#1E40AF") }
+
+    // Time picker target: null = closed, -1 = default time, >0 = specific Calendar.DAY_OF_WEEK
+    var timePickerTargetDay by remember { mutableStateOf<Int?>(null) }
 
     val presetColors = listOf("#1E40AF", "#0284C7", "#059669", "#D97706", "#DC2626", "#7C3AED", "#DB2777")
     val daysList = listOf(
@@ -57,13 +75,16 @@ fun AddEditBatchDialog(
         Pair(Calendar.FRIDAY, "Fri")
     )
 
-    Dialog(onDismissRequest = onDismiss) {
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
         Surface(
             shape = RoundedCornerShape(24.dp),
             color = MaterialTheme.colorScheme.surface,
             tonalElevation = 6.dp,
             modifier = Modifier
-                .fillMaxWidth()
+                .fillMaxWidth(0.94f)
                 .padding(vertical = 16.dp)
         ) {
             Column(
@@ -77,23 +98,30 @@ fun AddEditBatchDialog(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        text = if (initialBatch == null) "Create New Batch" else "Edit Batch Info",
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold
-                    )
+                    Column {
+                        Text(
+                            text = if (initialBatch == null) "Create New Batch" else "Smart Batch Editor",
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.ExtraBold
+                        )
+                        Text(
+                            text = "Custom schedule & per-day timing",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
                     IconButton(onClick = onDismiss) {
                         Icon(Icons.Default.Close, contentDescription = "Close")
                     }
                 }
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(14.dp))
 
                 // Batch Name
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text("Batch Name (e.g., Class 10 Physics Morning)") },
+                    label = { Text("Batch Name (e.g., Class 10 Physics)") },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(12.dp)
@@ -105,7 +133,7 @@ fun AddEditBatchDialog(
                     OutlinedTextField(
                         value = subject,
                         onValueChange = { subject = it },
-                        label = { Text("Subject (e.g., Physics)") },
+                        label = { Text("Subject") },
                         singleLine = true,
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(12.dp)
@@ -113,7 +141,7 @@ fun AddEditBatchDialog(
                     OutlinedTextField(
                         value = grade,
                         onValueChange = { grade = it },
-                        label = { Text("Class (e.g., 10th)") },
+                        label = { Text("Class / Grade") },
                         singleLine = true,
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(12.dp)
@@ -122,13 +150,32 @@ fun AddEditBatchDialog(
 
                 Spacer(modifier = Modifier.height(14.dp))
 
-                // Days Selection
-                Text(
-                    text = "Class Days:",
-                    style = MaterialTheme.typography.titleMedium.copy(fontSize = 14.sp),
-                    fontWeight = FontWeight.SemiBold
-                )
+                // Days Selection + Quick Presets
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "Class Days",
+                        style = MaterialTheme.typography.titleMedium.copy(fontSize = 14.sp),
+                        fontWeight = FontWeight.Bold
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        PresetDayChip("Daily") {
+                            selectedDays = daysList.map { it.first }
+                        }
+                        PresetDayChip("S-M-W") {
+                            selectedDays = listOf(Calendar.SATURDAY, Calendar.MONDAY, Calendar.WEDNESDAY)
+                        }
+                        PresetDayChip("S-T-T") {
+                            selectedDays = listOf(Calendar.SUNDAY, Calendar.TUESDAY, Calendar.THURSDAY)
+                        }
+                    }
+                }
+
                 Spacer(modifier = Modifier.height(8.dp))
+
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
@@ -137,7 +184,7 @@ fun AddEditBatchDialog(
                         val isSelected = selectedDays.contains(calDay)
                         Box(
                             modifier = Modifier
-                                .clip(RoundedCornerShape(8.dp))
+                                .clip(RoundedCornerShape(10.dp))
                                 .background(
                                     if (isSelected) MaterialTheme.colorScheme.primary
                                     else MaterialTheme.colorScheme.surfaceVariant
@@ -149,7 +196,7 @@ fun AddEditBatchDialog(
                                         selectedDays + calDay
                                     }
                                 }
-                                .padding(horizontal = 9.dp, vertical = 8.dp),
+                                .padding(horizontal = 9.dp, vertical = 9.dp),
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
@@ -161,66 +208,171 @@ fun AddEditBatchDialog(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(14.dp))
 
-                // Class Time with 15-Minute reminder indicator
-                Card(
-                    shape = RoundedCornerShape(14.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f)),
+                // Smart Time Section
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Column(modifier = Modifier.padding(12.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                Icons.Default.Alarm,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = "Class Time: ${AlarmScheduler.formatTime(hour, minute)}",
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.primary,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = "🔔 Notification will arrive automatically 15 minutes before class.",
-                            style = MaterialTheme.typography.bodyMedium.copy(fontSize = 12.sp),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Spacer(modifier = Modifier.height(8.dp))
+                    Column(modifier = Modifier.padding(14.dp)) {
+                        // Default Time Row (Tap to open full TimePicker)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    Icons.Default.Schedule,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Column {
+                                    Text(
+                                        text = if (useCustomDayTimes) "Default Time" else "Class Time",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                    Text(
+                                        text = AlarmScheduler.formatTime(defaultHour, defaultMinute),
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        fontWeight = FontWeight.ExtraBold
+                                    )
+                                }
+                            }
 
-                        // Quick Hour & Minute Selector
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Text("Hour:", style = MaterialTheme.typography.labelSmall)
-                            Slider(
-                                value = hour.toFloat(),
-                                onValueChange = { hour = it.toInt() },
-                                valueRange = 6f..22f,
-                                steps = 15,
-                                modifier = Modifier.weight(1f)
-                            )
-                            Text("${hour}:00", fontWeight = FontWeight.Bold)
+                            FilledTonalButton(
+                                onClick = { timePickerTargetDay = -1 },
+                                shape = RoundedCornerShape(10.dp)
+                            ) {
+                                Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(modifier = Modifier.width(5.dp))
+                                Text("Pick Time", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            }
                         }
+
+                        Spacer(modifier = Modifier.height(10.dp))
+
+                        // Duration Selector
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            Text("Minute:", style = MaterialTheme.typography.labelSmall)
-                            listOf(0, 15, 30, 45).forEach { minVal ->
+                            Text(
+                                text = "Duration:",
+                                style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            listOf(45, 60, 90, 120).forEach { mins ->
                                 FilterChip(
-                                    selected = minute == minVal,
-                                    onClick = { minute = minVal },
-                                    label = { Text("${minVal}m") }
+                                    selected = durationMinutes == mins,
+                                    onClick = { durationMinutes = mins },
+                                    label = { Text("${mins}m", fontSize = 11.sp) }
                                 )
                             }
                         }
+
+                        HorizontalDivider(
+                            modifier = Modifier.padding(vertical = 8.dp),
+                            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f)
+                        )
+
+                        // Per-Day Custom Time Toggle
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "Custom time per day",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = FontWeight.Bold
+                                )
+                                Text(
+                                    text = "Set different times for each day of this batch",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            Switch(
+                                checked = useCustomDayTimes,
+                                onCheckedChange = { enabled ->
+                                    useCustomDayTimes = enabled
+                                    if (enabled) {
+                                        // Seed any selected day missing from perDayTimes with default
+                                        val updated = perDayTimes.toMutableMap()
+                                        selectedDays.forEach { day ->
+                                            if (!updated.containsKey(day)) {
+                                                updated[day] = Pair(defaultHour, defaultMinute)
+                                            }
+                                        }
+                                        perDayTimes = updated
+                                    }
+                                }
+                            )
+                        }
+
+                        // Individual Day Time Pills
+                        AnimatedVisibility(visible = useCustomDayTimes && selectedDays.isNotEmpty()) {
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(top = 8.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                daysList.filter { selectedDays.contains(it.first) }.forEach { (dayId, dayLabel) ->
+                                    val (dHour, dMin) = perDayTimes[dayId] ?: Pair(defaultHour, defaultMinute)
+                                    Surface(
+                                        onClick = { timePickerTargetDay = dayId },
+                                        shape = RoundedCornerShape(10.dp),
+                                        color = MaterialTheme.colorScheme.surface,
+                                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)),
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.SpaceBetween
+                                        ) {
+                                            Text(
+                                                text = dayLabel,
+                                                fontWeight = FontWeight.Bold,
+                                                fontSize = 13.sp
+                                            )
+                                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                                Text(
+                                                    text = AlarmScheduler.formatTime(dHour, dMin),
+                                                    fontWeight = FontWeight.ExtraBold,
+                                                    fontSize = 13.sp,
+                                                    color = MaterialTheme.colorScheme.primary
+                                                )
+                                                Spacer(modifier = Modifier.width(6.dp))
+                                                Icon(
+                                                    Icons.Default.Edit,
+                                                    contentDescription = "Edit $dayLabel time",
+                                                    tint = MaterialTheme.colorScheme.primary,
+                                                    modifier = Modifier.size(15.dp)
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            text = "🔔 15-min prior reminder adjusts automatically per day.",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 }
 
@@ -231,6 +383,7 @@ fun AddEditBatchDialog(
                         value = monthlyFeeStr,
                         onValueChange = { monthlyFeeStr = it },
                         label = { Text("Monthly Fee (₹)") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
                         modifier = Modifier.weight(1f),
                         shape = RoundedCornerShape(12.dp)
@@ -249,7 +402,7 @@ fun AddEditBatchDialog(
 
                 // Color Tag Picker
                 Text(
-                    text = "Batch Color Code:",
+                    text = "Batch Color Tag",
                     style = MaterialTheme.typography.titleMedium.copy(fontSize = 13.sp),
                     fontWeight = FontWeight.SemiBold
                 )
@@ -281,26 +434,35 @@ fun AddEditBatchDialog(
                     onClick = {
                         if (name.isNotBlank()) {
                             val fee = monthlyFeeStr.toDoubleOrNull() ?: 0.0
+                            val finalDayTimes = if (useCustomDayTimes) {
+                                perDayTimes.filterKeys { selectedDays.contains(it) }
+                            } else {
+                                emptyMap()
+                            }
                             val batch = (initialBatch ?: BatchEntity(
-                                name = name,
-                                subject = subject,
-                                grade = grade,
+                                name = name.trim(),
+                                subject = subject.trim(),
+                                grade = grade.trim(),
                                 daysOfWeek = selectedDays,
-                                startTimeHour = hour,
-                                startTimeMinute = minute,
+                                startTimeHour = defaultHour,
+                                startTimeMinute = defaultMinute,
+                                durationMinutes = durationMinutes,
                                 monthlyFee = fee,
-                                location = location,
-                                colorHex = selectedColor
+                                location = location.trim(),
+                                colorHex = selectedColor,
+                                dayTimes = finalDayTimes
                             )).copy(
-                                name = name,
-                                subject = subject,
-                                grade = grade,
+                                name = name.trim(),
+                                subject = subject.trim(),
+                                grade = grade.trim(),
                                 daysOfWeek = selectedDays,
-                                startTimeHour = hour,
-                                startTimeMinute = minute,
+                                startTimeHour = defaultHour,
+                                startTimeMinute = defaultMinute,
+                                durationMinutes = durationMinutes,
                                 monthlyFee = fee,
-                                location = location,
-                                colorHex = selectedColor
+                                location = location.trim(),
+                                colorHex = selectedColor,
+                                dayTimes = finalDayTimes
                             )
                             onSave(batch)
                         }
@@ -312,12 +474,100 @@ fun AddEditBatchDialog(
                     enabled = name.isNotBlank() && selectedDays.isNotEmpty()
                 ) {
                     Text(
-                        text = if (initialBatch == null) "Save Batch" else "Save Update",
+                        text = if (initialBatch == null) "Save Batch" else "Update Batch",
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold
                     )
                 }
             }
         }
+    }
+
+    // Material 3 Custom Time Picker Dialog (Supports Dial + Keyboard Input for ANY Hour/Minute)
+    timePickerTargetDay?.let { targetDay ->
+        val (initH, initM) = if (targetDay == -1) {
+            Pair(defaultHour, defaultMinute)
+        } else {
+            perDayTimes[targetDay] ?: Pair(defaultHour, defaultMinute)
+        }
+        val pickerState = rememberTimePickerState(
+            initialHour = initH,
+            initialMinute = initM,
+            is24Hour = false
+        )
+        var showKeyboardInput by remember { mutableStateOf(false) }
+
+        AlertDialog(
+            onDismissRequest = { timePickerTargetDay = null },
+            title = {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    val dayTitle = if (targetDay == -1) "Set Class Time"
+                    else "Time for ${daysList.find { it.first == targetDay }?.second ?: ""}"
+                    Text(dayTitle, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                    IconButton(onClick = { showKeyboardInput = !showKeyboardInput }) {
+                        Icon(
+                            imageVector = if (showKeyboardInput) Icons.Default.Schedule else Icons.Default.Keyboard,
+                            contentDescription = "Toggle input mode"
+                        )
+                    }
+                }
+            },
+            text = {
+                Box(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (showKeyboardInput) {
+                        TimeInput(state = pickerState)
+                    } else {
+                        TimePicker(state = pickerState)
+                    }
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        if (targetDay == -1) {
+                            defaultHour = pickerState.hour
+                            defaultMinute = pickerState.minute
+                        } else {
+                            perDayTimes = perDayTimes + (targetDay to Pair(pickerState.hour, pickerState.minute))
+                        }
+                        timePickerTargetDay = null
+                    }
+                ) {
+                    Text("Set Time")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { timePickerTargetDay = null }) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
+}
+
+@Composable
+private fun PresetDayChip(
+    label: String,
+    onClick: () -> Unit
+) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(8.dp),
+        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.6f)
+    ) {
+        Text(
+            text = label,
+            fontSize = 10.5.sp,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSecondaryContainer,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+        )
     }
 }

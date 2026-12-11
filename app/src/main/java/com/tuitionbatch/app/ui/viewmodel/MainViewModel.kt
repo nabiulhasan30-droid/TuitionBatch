@@ -36,7 +36,7 @@ class MainViewModel(
     val todayClasses: StateFlow<List<BatchEntity>> = activeBatches.map { list ->
         val currentDay = Calendar.getInstance().get(Calendar.DAY_OF_WEEK)
         list.filter { it.daysOfWeek.contains(currentDay) }
-            .sortedWith(compareBy({ it.startTimeHour }, { it.startTimeMinute }))
+            .sortedWith(compareBy({ it.getTimeForDay(currentDay).first }, { it.getTimeForDay(currentDay).second }))
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     // Monthly stats: Total expected income vs collected

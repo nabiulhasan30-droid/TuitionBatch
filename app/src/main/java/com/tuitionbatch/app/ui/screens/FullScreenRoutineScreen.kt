@@ -88,7 +88,7 @@ fun FullScreenRoutineScreen(
     val dayBatches = remember(activeBatches, selectedDay) {
         activeBatches
             .filter { it.daysOfWeek.contains(selectedDay) }
-            .sortedWith(compareBy({ it.startTimeHour }, { it.startTimeMinute }))
+            .sortedWith(compareBy({ it.getTimeForDay(selectedDay).first }, { it.getTimeForDay(selectedDay).second }))
     }
 
     ThemeBackground(themeConfig = themeConfig) {
@@ -352,7 +352,7 @@ fun FullScreenRoutineScreen(
             // Compact Day Summary & Quick Theme Strip
             val liveCount = remember(dayBatches, currentTimeMillis, selectedDay) {
                 if (selectedDay != todayCalendarDay) 0
-                else dayBatches.count { calculateBatchStatus(it, currentTimeMillis) == BatchLiveStatus.LIVE_NOW }
+                else dayBatches.count { calculateBatchStatus(it, selectedDay, currentTimeMillis) == BatchLiveStatus.LIVE_NOW }
             }
             Row(
                 modifier = Modifier
@@ -447,13 +447,14 @@ fun FullScreenRoutineScreen(
                     ) {
                         dayBatches.forEach { batch ->
                             val isToday = selectedDay == todayCalendarDay
-                            val batchStatus = remember(batch, currentTimeMillis, isToday) {
+                            val batchStatus = remember(batch, currentTimeMillis, isToday, selectedDay) {
                                 if (!isToday) BatchLiveStatus.UPCOMING
-                                else calculateBatchStatus(batch, currentTimeMillis)
+                                else calculateBatchStatus(batch, selectedDay, currentTimeMillis)
                             }
 
                             FullRoutineCard(
                                 batch = batch,
+                                selectedDay = selectedDay,
                                 studentCount = 0,
                                 status = batchStatus,
                                 themeConfig = themeConfig,
@@ -485,13 +486,14 @@ enum class BatchLiveStatus {
     COMPLETED       // Already finished today
 }
 
-fun calculateBatchStatus(batch: BatchEntity, nowMillis: Long): BatchLiveStatus {
+fun calculateBatchStatus(batch: BatchEntity, dayOfWeek: Int, nowMillis: Long): BatchLiveStatus {
     val cal = Calendar.getInstance().apply { timeInMillis = nowMillis }
     val currentHour = cal.get(Calendar.HOUR_OF_DAY)
     val currentMinute = cal.get(Calendar.MINUTE)
     val nowMinutesTotal = currentHour * 60 + currentMinute
 
-    val startMinutesTotal = batch.startTimeHour * 60 + batch.startTimeMinute
+    val (dayHour, dayMinute) = batch.getTimeForDay(dayOfWeek)
+    val startMinutesTotal = dayHour * 60 + dayMinute
     val endMinutesTotal = startMinutesTotal + batch.durationMinutes
 
     return when {
@@ -505,6 +507,7 @@ fun calculateBatchStatus(batch: BatchEntity, nowMillis: Long): BatchLiveStatus {
 @Composable
 fun FullRoutineCard(
     batch: BatchEntity,
+    selectedDay: Int,
     studentCount: Int,
     status: BatchLiveStatus,
     themeConfig: AppThemeConfig,
@@ -512,9 +515,10 @@ fun FullRoutineCard(
     onClick: () -> Unit,
     onCall: () -> Unit
 ) {
-    val timeFormatted = AlarmScheduler.formatTime(batch.startTimeHour, batch.startTimeMinute)
-    val endHour = (batch.startTimeHour * 60 + batch.startTimeMinute + batch.durationMinutes) / 60
-    val endMinute = (batch.startTimeHour * 60 + batch.startTimeMinute + batch.durationMinutes) % 60
+    val (dayHour, dayMinute) = batch.getTimeForDay(selectedDay)
+    val timeFormatted = AlarmScheduler.formatTime(dayHour, dayMinute)
+    val endHour = (dayHour * 60 + dayMinute + batch.durationMinutes) / 60
+    val endMinute = (dayHour * 60 + dayMinute + batch.durationMinutes) % 60
     val endTimeFormatted = AlarmScheduler.formatTime(endHour % 24, endMinute)
 
     val accentColor = when (status) {

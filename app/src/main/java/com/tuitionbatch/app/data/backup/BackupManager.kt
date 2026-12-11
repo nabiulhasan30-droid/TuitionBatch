@@ -66,6 +66,11 @@ object BackupManager {
                     put("colorHex", b.colorHex)
                     put("isActive", b.isActive)
                     put("notes", b.notes)
+                    put("dayTimes", JSONObject().apply {
+                        b.dayTimes.forEach { (day, hm) ->
+                            put(day.toString(), "${hm.first}:${hm.second}")
+                        }
+                    })
                 })
             }
         }
@@ -209,6 +214,21 @@ object BackupManager {
             } else {
                 emptyList()
             }
+            val dayTimesObj = o.optJSONObject("dayTimes")
+            val dayTimes = mutableMapOf<Int, Pair<Int, Int>>()
+            if (dayTimesObj != null) {
+                dayTimesObj.keys().forEach { key ->
+                    val day = key.toIntOrNull()
+                    val hm = dayTimesObj.optString(key, "").split(":")
+                    if (day != null && hm.size == 2) {
+                        val h = hm[0].toIntOrNull()
+                        val m = hm[1].toIntOrNull()
+                        if (h != null && m != null) {
+                            dayTimes[day] = Pair(h, m)
+                        }
+                    }
+                }
+            }
             BatchEntity(
                 id = o.getLong("id"),
                 name = o.getString("name"),
@@ -222,7 +242,8 @@ object BackupManager {
                 location = o.optString("location", "Offline/Home"),
                 colorHex = o.optString("colorHex", "#1E40AF"),
                 isActive = o.optBoolean("isActive", true),
-                notes = o.optString("notes", "")
+                notes = o.optString("notes", ""),
+                dayTimes = dayTimes
             )
         }
     }

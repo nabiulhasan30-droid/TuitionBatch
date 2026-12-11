@@ -18,5 +18,10 @@ data class BatchEntity(
     val location: String = "Offline/Home",
     val colorHex: String = "#1E40AF",
     val isActive: Boolean = true,
-    val notes: String = ""
-)
+    val notes: String = "",
+    val dayTimes: Map<Int, Pair<Int, Int>> = emptyMap()
+) {
+    fun getTimeForDay(dayOfWeek: Int): Pair<Int, Int> {
+        return dayTimes[dayOfWeek] ?: Pair(startTimeHour, startTimeMinute)
+    }
+}

@@ -65,6 +65,7 @@ fun BatchDetailScreen(
 
     var showAddStudentDialog by remember { mutableStateOf(false) }
     var showAddNoteDialog by remember { mutableStateOf(false) }
+    var showEditBatchDialog by remember { mutableStateOf(false) }
 
     // Today midnight timestamp for attendance
     val todayMidnight = remember {
@@ -94,6 +95,11 @@ fun BatchDetailScreen(
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.Default.ArrowBack, contentDescription = "Back")
+                    }
+                },
+                actions = {
+                    IconButton(onClick = { showEditBatchDialog = true }) {
+                        Icon(Icons.Default.Edit, contentDescription = "Edit Batch")
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.surface)
@@ -336,6 +342,17 @@ fun BatchDetailScreen(
             onSave = { topic, hw, exam ->
                 viewModel.addNote(batchId, topic, hw, exam)
                 showAddNoteDialog = false
+            }
+        )
+    }
+
+    if (showEditBatchDialog) {
+        AddEditBatchDialog(
+            initialBatch = batch,
+            onDismiss = { showEditBatchDialog = false },
+            onSave = { updated ->
+                viewModel.updateBatch(updated)
+                showEditBatchDialog = false
             }
         )
     }

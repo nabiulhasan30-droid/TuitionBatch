@@ -27,9 +27,11 @@ object AlarmScheduler {
             return
         }
 
-        val nextClassCalendar = calculateNextClassTime(batch.daysOfWeek, batch.startTimeHour, batch.startTimeMinute)
+        val nextClassCalendar = calculateNextClassTime(batch)
             ?: return
 
+        val nextDay = nextClassCalendar.get(Calendar.DAY_OF_WEEK)
+        val (dayHour, dayMinute) = batch.getTimeForDay(nextDay)
         val reminderTimeMillis = nextClassCalendar.timeInMillis - FIFTEEN_MINUTES_MILLIS
 
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
@@ -38,7 +40,7 @@ object AlarmScheduler {
             putExtra(TuitionReminderReceiver.EXTRA_BATCH_ID, batch.id)
             putExtra(TuitionReminderReceiver.EXTRA_BATCH_NAME, batch.name)
             putExtra(TuitionReminderReceiver.EXTRA_SUBJECT, batch.subject)
-            putExtra(TuitionReminderReceiver.EXTRA_TIME_STR, formatTime(batch.startTimeHour, batch.startTimeMinute))
+            putExtra(TuitionReminderReceiver.EXTRA_TIME_STR, formatTime(dayHour, dayMinute))
             putExtra(TuitionReminderReceiver.EXTRA_LOCATION, batch.location)
         }
 
@@ -99,8 +101,39 @@ object AlarmScheduler {
     }
 
     /**
-     * Finds the next timestamp for a class from now.
+     * Finds the next timestamp for a batch class from now, respecting per-day custom times.
      */
+    fun calculateNextClassTime(batch: BatchEntity): Calendar? {
+        if (batch.daysOfWeek.isEmpty()) return null
+
+        val now = Calendar.getInstance()
+        var candidateCalendar: Calendar? = null
+
+        // Check the next 8 days
+        for (dayOffset in 0..7) {
+            val baseCal = (now.clone() as Calendar).apply {
+                add(Calendar.DAY_OF_YEAR, dayOffset)
+            }
+            val dayOfWeek = baseCal.get(Calendar.DAY_OF_WEEK)
+            if (batch.daysOfWeek.contains(dayOfWeek)) {
+                val (hour, minute) = batch.getTimeForDay(dayOfWeek)
+                val checkCal = (baseCal.clone() as Calendar).apply {
+                    set(Calendar.HOUR_OF_DAY, hour)
+                    set(Calendar.MINUTE, minute)
+                    set(Calendar.SECOND, 0)
+                    set(Calendar.MILLISECOND, 0)
+                }
+                val reminderTime = checkCal.timeInMillis - FIFTEEN_MINUTES_MILLIS
+                if (reminderTime > now.timeInMillis) {
+                    candidateCalendar = checkCal
+                    break
+                }
+            }
+        }
+
+        return candidateCalendar
+    }
+
     fun calculateNextClassTime(daysOfWeek: List<Int>, hour: Int, minute: Int): Calendar? {
         if (daysOfWeek.isEmpty()) return null
 
