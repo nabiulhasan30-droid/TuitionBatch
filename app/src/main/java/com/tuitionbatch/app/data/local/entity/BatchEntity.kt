@@ -23,9 +23,17 @@ data class BatchEntity(
     val alarmEnabled: Boolean = true,
     val alarmOffsetMinutes: Int = 15,
     val alarmToneUri: String = "",
-    val alarmToneTitle: String = "Default Alarm"
+    val alarmToneTitle: String = "Default Alarm",
+    val dayAlarmTimes: Map<Int, Pair<Int, Int>> = emptyMap()
 ) {
     fun getTimeForDay(dayOfWeek: Int): Pair<Int, Int> {
         return dayTimes[dayOfWeek] ?: Pair(startTimeHour, startTimeMinute)
+    }
+
+    fun getAlarmTimeForDay(dayOfWeek: Int): Pair<Int, Int> {
+        dayAlarmTimes[dayOfWeek]?.let { return it }
+        val (classH, classM) = getTimeForDay(dayOfWeek)
+        val totalMins = ((classH * 60 + classM - alarmOffsetMinutes.coerceAtLeast(0)) % 1440 + 1440) % 1440
+        return Pair(totalMins / 60, totalMins % 60)
     }
 }

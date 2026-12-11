@@ -88,6 +88,13 @@ fun AddEditBatchDialog(
     var alarmOffsetMinutes by remember { mutableIntStateOf(initialBatch?.alarmOffsetMinutes ?: 15) }
     var alarmToneUri by remember { mutableStateOf(initialBatch?.alarmToneUri ?: "") }
     var alarmToneTitle by remember { mutableStateOf(initialBatch?.alarmToneTitle ?: "Default Alarm") }
+    var useCustomDayAlarms by remember {
+        mutableStateOf(initialBatch?.dayAlarmTimes?.isNotEmpty() == true)
+    }
+    var perDayAlarmTimes by remember {
+        mutableStateOf(initialBatch?.dayAlarmTimes ?: emptyMap())
+    }
+    var alarmPickerTargetDay by remember { mutableStateOf<Int?>(null) }
     var customOffsetStr by remember {
         mutableStateOf(
             if ((initialBatch?.alarmOffsetMinutes ?: 15) !in listOf(0, 5, 10, 15, 30)) {
@@ -605,6 +612,101 @@ fun AddEditBatchDialog(
                                     shape = RoundedCornerShape(10.dp)
                                 )
 
+                                // Custom Alarm Time Per Day Toggle
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = "Custom alarm time per day",
+                                            style = MaterialTheme.typography.labelLarge,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                        Text(
+                                            text = "Set different exact alarm times for each day",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                    }
+                                    Switch(
+                                        checked = useCustomDayAlarms,
+                                        onCheckedChange = { enabled ->
+                                            useCustomDayAlarms = enabled
+                                            if (enabled) {
+                                                val updated = perDayAlarmTimes.toMutableMap()
+                                                selectedDays.forEach { day ->
+                                                    if (!updated.containsKey(day)) {
+                                                        val (cH, cM) = if (useCustomDayTimes) {
+                                                            perDayTimes[day] ?: Pair(defaultHour, defaultMinute)
+                                                        } else {
+                                                            Pair(defaultHour, defaultMinute)
+                                                        }
+                                                        val totalMins = ((cH * 60 + cM - alarmOffsetMinutes) % 1440 + 1440) % 1440
+                                                        updated[day] = Pair(totalMins / 60, totalMins % 60)
+                                                    }
+                                                }
+                                                perDayAlarmTimes = updated
+                                            }
+                                        }
+                                    )
+                                }
+
+                                AnimatedVisibility(visible = useCustomDayAlarms && selectedDays.isNotEmpty()) {
+                                    Column(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        daysList.filter { selectedDays.contains(it.first) }.forEach { (dayId, dayLabel) ->
+                                            val defaultAlarmForDay = run {
+                                                val (cH, cM) = if (useCustomDayTimes) {
+                                                    perDayTimes[dayId] ?: Pair(defaultHour, defaultMinute)
+                                                } else {
+                                                    Pair(defaultHour, defaultMinute)
+                                                }
+                                                val totalMins = ((cH * 60 + cM - alarmOffsetMinutes) % 1440 + 1440) % 1440
+                                                Pair(totalMins / 60, totalMins % 60)
+                                            }
+                                            val (aH, aM) = perDayAlarmTimes[dayId] ?: defaultAlarmForDay
+                                            Surface(
+                                                onClick = { alarmPickerTargetDay = dayId },
+                                                shape = RoundedCornerShape(10.dp),
+                                                color = MaterialTheme.colorScheme.surface,
+                                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.35f)),
+                                                modifier = Modifier.fillMaxWidth()
+                                            ) {
+                                                Row(
+                                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                    horizontalArrangement = Arrangement.SpaceBetween
+                                                ) {
+                                                    Text(
+                                                        text = "$dayLabel Alarm",
+                                                        fontWeight = FontWeight.Bold,
+                                                        fontSize = 13.sp
+                                                    )
+                                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                                        Text(
+                                                            text = AlarmScheduler.formatTime(aH, aM),
+                                                            fontWeight = FontWeight.ExtraBold,
+                                                            fontSize = 13.sp,
+                                                            color = MaterialTheme.colorScheme.tertiary
+                                                        )
+                                                        Spacer(modifier = Modifier.width(6.dp))
+                                                        Icon(
+                                                            Icons.Default.Edit,
+                                                            contentDescription = "Edit $dayLabel alarm",
+                                                            tint = MaterialTheme.colorScheme.tertiary,
+                                                            modifier = Modifier.size(15.dp)
+                                                        )
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+
                                 // Alarm Tone Selector
                                 Surface(
                                     shape = RoundedCornerShape(10.dp),
@@ -867,6 +969,11 @@ fun AddEditBatchDialog(
                             } else {
                                 emptyMap()
                             }
+                            val finalDayAlarmTimes = if (useCustomDayAlarms) {
+                                perDayAlarmTimes.filterKeys { selectedDays.contains(it) }
+                            } else {
+                                emptyMap()
+                            }
                             val batch = (initialBatch ?: BatchEntity(
                                 name = name.trim(),
                                 subject = subject.trim(),
@@ -882,7 +989,8 @@ fun AddEditBatchDialog(
                                 alarmEnabled = alarmEnabled,
                                 alarmOffsetMinutes = alarmOffsetMinutes,
                                 alarmToneUri = alarmToneUri,
-                                alarmToneTitle = alarmToneTitle
+                                alarmToneTitle = alarmToneTitle,
+                                dayAlarmTimes = finalDayAlarmTimes
                             )).copy(
                                 name = name.trim(),
                                 subject = subject.trim(),
@@ -898,7 +1006,8 @@ fun AddEditBatchDialog(
                                 alarmEnabled = alarmEnabled,
                                 alarmOffsetMinutes = alarmOffsetMinutes,
                                 alarmToneUri = alarmToneUri,
-                                alarmToneTitle = alarmToneTitle
+                                alarmToneTitle = alarmToneTitle,
+                                dayAlarmTimes = finalDayAlarmTimes
                             )
                             if (onSaveWithContacts != null) {
                                 onSaveWithContacts(batch, contactEntries.toList(), removedStudentIds.toList())
@@ -985,6 +1094,71 @@ fun AddEditBatchDialog(
             },
             dismissButton = {
                 TextButton(onClick = { timePickerTargetDay = null }) {
+                    Text("Cancel")
+                }
+            }
+        )
+    }
+
+    // Material 3 Time Picker Dialog for Per-Day Custom Alarm Time
+    alarmPickerTargetDay?.let { targetDay ->
+        val (cH, cM) = if (useCustomDayTimes) {
+            perDayTimes[targetDay] ?: Pair(defaultHour, defaultMinute)
+        } else {
+            Pair(defaultHour, defaultMinute)
+        }
+        val fallbackMins = ((cH * 60 + cM - alarmOffsetMinutes) % 1440 + 1440) % 1440
+        val (initH, initM) = perDayAlarmTimes[targetDay] ?: Pair(fallbackMins / 60, fallbackMins % 60)
+
+        val pickerState = rememberTimePickerState(
+            initialHour = initH,
+            initialMinute = initM,
+            is24Hour = false
+        )
+        var showKeyboardInput by remember { mutableStateOf(false) }
+
+        AlertDialog(
+            onDismissRequest = { alarmPickerTargetDay = null },
+            title = {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    val dayLabel = daysList.find { it.first == targetDay }?.second ?: ""
+                    Text("Alarm for $dayLabel", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                    IconButton(onClick = { showKeyboardInput = !showKeyboardInput }) {
+                        Icon(
+                            imageVector = if (showKeyboardInput) Icons.Default.Schedule else Icons.Default.Keyboard,
+                            contentDescription = "Toggle input mode"
+                        )
+                    }
+                }
+            },
+            text = {
+                Box(
+                    modifier = Modifier.fillMaxWidth(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (showKeyboardInput) {
+                        TimeInput(state = pickerState)
+                    } else {
+                        TimePicker(state = pickerState)
+                    }
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        perDayAlarmTimes = perDayAlarmTimes + (targetDay to Pair(pickerState.hour, pickerState.minute))
+                        alarmPickerTargetDay = null
+                    }
+                ) {
+                    Text("Set Alarm")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { alarmPickerTargetDay = null }) {
                     Text("Cancel")
                 }
             }

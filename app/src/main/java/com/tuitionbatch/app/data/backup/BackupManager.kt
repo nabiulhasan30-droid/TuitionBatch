@@ -85,6 +85,11 @@ object BackupManager {
                     put("alarmOffsetMinutes", b.alarmOffsetMinutes)
                     put("alarmToneUri", b.alarmToneUri)
                     put("alarmToneTitle", b.alarmToneTitle)
+                    put("dayAlarmTimes", JSONObject().apply {
+                        b.dayAlarmTimes.forEach { (day, hm) ->
+                            put(day.toString(), "${hm.first}:${hm.second}")
+                        }
+                    })
                     put("dayTimes", JSONObject().apply {
                         b.dayTimes.forEach { (day, hm) ->
                             put(day.toString(), "${hm.first}:${hm.second}")
@@ -262,6 +267,21 @@ object BackupManager {
                     }
                 }
             }
+            val dayAlarmTimesObj = o.optJSONObject("dayAlarmTimes")
+            val dayAlarmTimes = mutableMapOf<Int, Pair<Int, Int>>()
+            if (dayAlarmTimesObj != null) {
+                dayAlarmTimesObj.keys().forEach { key ->
+                    val day = key.toIntOrNull()
+                    val hm = dayAlarmTimesObj.optString(key, "").split(":")
+                    if (day != null && hm.size == 2) {
+                        val h = hm[0].toIntOrNull()
+                        val m = hm[1].toIntOrNull()
+                        if (h != null && m != null) {
+                            dayAlarmTimes[day] = Pair(h, m)
+                        }
+                    }
+                }
+            }
             BatchEntity(
                 id = o.getLong("id"),
                 name = o.getString("name"),
@@ -280,7 +300,8 @@ object BackupManager {
                 alarmEnabled = o.optBoolean("alarmEnabled", true),
                 alarmOffsetMinutes = o.optInt("alarmOffsetMinutes", 15),
                 alarmToneUri = o.optString("alarmToneUri", ""),
-                alarmToneTitle = o.optString("alarmToneTitle", "Default Alarm")
+                alarmToneTitle = o.optString("alarmToneTitle", "Default Alarm"),
+                dayAlarmTimes = dayAlarmTimes
             )
         }
     }

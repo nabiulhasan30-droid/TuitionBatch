@@ -28,13 +28,18 @@ object AlarmScheduler {
             return
         }
 
-        val nextClassCalendar = calculateNextClassTime(batch)
+        val nextAlarmInfo = calculateNextAlarmCalendar(batch)
             ?: return
 
-        val nextDay = nextClassCalendar.get(Calendar.DAY_OF_WEEK)
+        val (alarmCal, nextDay) = nextAlarmInfo
         val (dayHour, dayMinute) = batch.getTimeForDay(nextDay)
-        val offsetMillis = batch.alarmOffsetMinutes.coerceAtLeast(0) * 60_000L
-        val reminderTimeMillis = nextClassCalendar.timeInMillis - offsetMillis
+        val reminderTimeMillis = alarmCal.timeInMillis
+        val offsetMinsForDay = if (batch.dayAlarmTimes.containsKey(nextDay)) {
+            val (aH, aM) = batch.getAlarmTimeForDay(nextDay)
+            ((dayHour * 60 + dayMinute) - (aH * 60 + aM)).coerceAtLeast(0)
+        } else {
+            batch.alarmOffsetMinutes
+        }
 
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
 
@@ -44,7 +49,7 @@ object AlarmScheduler {
             putExtra(TuitionReminderReceiver.EXTRA_SUBJECT, batch.subject)
             putExtra(TuitionReminderReceiver.EXTRA_TIME_STR, formatTime(dayHour, dayMinute))
             putExtra(TuitionReminderReceiver.EXTRA_LOCATION, batch.location)
-            putExtra(TuitionReminderReceiver.EXTRA_OFFSET_MINS, batch.alarmOffsetMinutes)
+            putExtra(TuitionReminderReceiver.EXTRA_OFFSET_MINS, offsetMinsForDay)
             putExtra(TuitionReminderReceiver.EXTRA_ALARM_TONE_URI, batch.alarmToneUri)
         }
 
@@ -119,47 +124,49 @@ object AlarmScheduler {
     }
 
     /**
-     * Finds the next timestamp for a batch class from now, respecting per-day custom times.
+     * Finds the next exact alarm timestamp and matching day-of-week for a batch,
+     * respecting per-day custom alarm times (dayAlarmTimes) as well as offsets.
      */
-    fun calculateNextClassTime(batch: BatchEntity): Calendar? {
+    fun calculateNextAlarmCalendar(batch: BatchEntity): Pair<Calendar, Int>? {
         if (batch.daysOfWeek.isEmpty()) return null
 
         val now = Calendar.getInstance()
-        var candidateCalendar: Calendar? = null
 
-        val offsetMillis = batch.alarmOffsetMinutes.coerceAtLeast(0) * 60_000L
-
-        // Check the next 8 days
         for (dayOffset in 0..7) {
             val baseCal = (now.clone() as Calendar).apply {
                 add(Calendar.DAY_OF_YEAR, dayOffset)
             }
             val dayOfWeek = baseCal.get(Calendar.DAY_OF_WEEK)
             if (batch.daysOfWeek.contains(dayOfWeek)) {
-                val (hour, minute) = batch.getTimeForDay(dayOfWeek)
-                val checkCal = (baseCal.clone() as Calendar).apply {
-                    set(Calendar.HOUR_OF_DAY, hour)
-                    set(Calendar.MINUTE, minute)
-                    set(Calendar.SECOND, 0)
-                    set(Calendar.MILLISECOND, 0)
+                val alarmCal = if (batch.dayAlarmTimes.containsKey(dayOfWeek)) {
+                    val (aH, aM) = batch.dayAlarmTimes[dayOfWeek]!!
+                    (baseCal.clone() as Calendar).apply {
+                        set(Calendar.HOUR_OF_DAY, aH)
+                        set(Calendar.MINUTE, aM)
+                        set(Calendar.SECOND, 0)
+                        set(Calendar.MILLISECOND, 0)
+                    }
+                } else {
+                    val (cH, cM) = batch.getTimeForDay(dayOfWeek)
+                    (baseCal.clone() as Calendar).apply {
+                        set(Calendar.HOUR_OF_DAY, cH)
+                        set(Calendar.MINUTE, cM)
+                        set(Calendar.SECOND, 0)
+                        set(Calendar.MILLISECOND, 0)
+                        add(Calendar.MINUTE, -batch.alarmOffsetMinutes.coerceAtLeast(0))
+                    }
                 }
-                val reminderTime = checkCal.timeInMillis - offsetMillis
-                if (reminderTime > now.timeInMillis) {
-                    candidateCalendar = checkCal
-                    break
+                if (alarmCal.timeInMillis > now.timeInMillis) {
+                    return Pair(alarmCal, dayOfWeek)
                 }
             }
         }
-
-        return candidateCalendar
+        return null
     }
 
     fun getNextAlarmLabel(batch: BatchEntity): String? {
         if (!batch.isActive || !batch.alarmEnabled || batch.daysOfWeek.isEmpty()) return null
-        val nextClass = calculateNextClassTime(batch) ?: return null
-        val alarmCal = (nextClass.clone() as Calendar).apply {
-            add(Calendar.MINUTE, -batch.alarmOffsetMinutes.coerceAtLeast(0))
-        }
+        val (alarmCal, _) = calculateNextAlarmCalendar(batch) ?: return null
         val dayName = when (alarmCal.get(Calendar.DAY_OF_WEEK)) {
             Calendar.SATURDAY -> "Sat"
             Calendar.SUNDAY -> "Sun"
