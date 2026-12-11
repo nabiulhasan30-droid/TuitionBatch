@@ -24,11 +24,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
 import com.tuitionbatch.app.data.local.entity.BatchEntity
 import com.tuitionbatch.app.notification.AlarmScheduler
 import com.tuitionbatch.app.ui.components.EmptyPlaceholder
 import com.tuitionbatch.app.ui.components.ThemeBackground
 import com.tuitionbatch.app.ui.theme.AppThemeConfig
+import com.tuitionbatch.app.ui.theme.CardStyleType
+import com.tuitionbatch.app.ui.theme.CardThickness
+import com.tuitionbatch.app.ui.theme.ThemeManager
 import com.tuitionbatch.app.ui.viewmodel.MainViewModel
 import com.tuitionbatch.app.util.DateHelper
 import java.util.Calendar
@@ -60,6 +64,15 @@ fun FullScreenRoutineScreen(
 
     val todayCalendarDay = remember { Calendar.getInstance().get(Calendar.DAY_OF_WEEK) }
     var selectedDay by remember { mutableIntStateOf(todayCalendarDay) }
+
+    var cardRefreshTrigger by remember { mutableIntStateOf(0) }
+    val currentCardThickness = remember(selectedDay, cardRefreshTrigger) {
+        ThemeManager.getCardThicknessForDay(context, selectedDay)
+    }
+    val currentCardStyle = remember(selectedDay, cardRefreshTrigger) {
+        ThemeManager.getCardStyleForDay(context, selectedDay)
+    }
+    var showCardCustomizeDialog by remember { mutableStateOf(false) }
 
     // Live clock ticker
     var currentTimeMillis by remember { mutableLongStateOf(System.currentTimeMillis()) }
@@ -177,7 +190,8 @@ fun FullScreenRoutineScreen(
                                     style = MaterialTheme.typography.titleMedium.copy(
                                         fontSize = 13.sp,
                                         fontWeight = FontWeight.Black,
-                                        letterSpacing = 0.1.sp
+                                        letterSpacing = 0.1.sp,
+                                        fontFamily = themeConfig.fontFamily
                                     ),
                                     color = themeConfig.englishDateColor,
                                     maxLines = 1,
@@ -328,7 +342,8 @@ fun FullScreenRoutineScreen(
                                 text = shortLabel,
                                 style = MaterialTheme.typography.labelMedium.copy(
                                     fontSize = 13.5.sp,
-                                    fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.Bold
+                                    fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.Bold,
+                                    fontFamily = themeConfig.fontFamily
                                 ),
                                 color = if (isSelected) themeConfig.tabSelectedTextColor
                                 else themeConfig.tabUnselectedTextColor
@@ -394,31 +409,66 @@ fun FullScreenRoutineScreen(
                     }
                 }
 
-                Surface(
-                    onClick = onOpenThemePicker,
-                    shape = RoundedCornerShape(10.dp),
-                    color = themeConfig.cardBackground.copy(alpha = 0.75f),
-                    border = androidx.compose.foundation.BorderStroke(0.8.dp, themeConfig.cardBorder.copy(alpha = 0.6f))
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                    Surface(
+                        onClick = { showCardCustomizeDialog = true },
+                        shape = RoundedCornerShape(10.dp),
+                        color = themeConfig.cardBackground.copy(alpha = 0.75f),
+                        border = androidx.compose.foundation.BorderStroke(0.8.dp, themeConfig.accent.copy(alpha = 0.55f))
                     ) {
-                        Icon(
-                            Icons.Default.Palette,
-                            contentDescription = "Change Theme",
-                            tint = themeConfig.primary,
-                            modifier = Modifier.size(13.dp)
-                        )
-                        Text(
-                            text = "Theme",
-                            style = MaterialTheme.typography.labelSmall.copy(
-                                fontSize = 10.5.sp,
-                                fontWeight = FontWeight.Bold
-                            ),
-                            color = themeConfig.textPrimary
-                        )
+                        Row(
+                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Icon(
+                                Icons.Default.ViewAgenda,
+                                contentDescription = "Card Style & Size",
+                                tint = themeConfig.accent,
+                                modifier = Modifier.size(13.dp)
+                            )
+                            Text(
+                                text = currentCardThickness.label,
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    fontSize = 10.5.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    fontFamily = themeConfig.fontFamily
+                                ),
+                                color = themeConfig.textPrimary
+                            )
+                        }
+                    }
+
+                    Surface(
+                        onClick = onOpenThemePicker,
+                        shape = RoundedCornerShape(10.dp),
+                        color = themeConfig.cardBackground.copy(alpha = 0.75f),
+                        border = androidx.compose.foundation.BorderStroke(0.8.dp, themeConfig.cardBorder.copy(alpha = 0.6f))
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Icon(
+                                Icons.Default.Palette,
+                                contentDescription = "Change Theme",
+                                tint = themeConfig.primary,
+                                modifier = Modifier.size(13.dp)
+                            )
+                            Text(
+                                text = "Theme",
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    fontSize = 10.5.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    fontFamily = themeConfig.fontFamily
+                                ),
+                                color = themeConfig.textPrimary
+                            )
+                        }
                     }
                 }
             }
@@ -458,6 +508,8 @@ fun FullScreenRoutineScreen(
                                 studentCount = 0,
                                 status = batchStatus,
                                 themeConfig = themeConfig,
+                                cardThickness = currentCardThickness,
+                                cardStyle = currentCardStyle,
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .weight(1f, fill = false),
@@ -476,6 +528,30 @@ fun FullScreenRoutineScreen(
                 }
             }
         }
+    }
+
+    if (showCardCustomizeDialog) {
+        val dayName = daysList.find { it.first == selectedDay }?.second ?: "Today"
+        CardCustomizeDialog(
+            dayLabel = dayName,
+            currentThickness = currentCardThickness,
+            currentStyle = currentCardStyle,
+            themeConfig = themeConfig,
+            onSelectThickness = { t ->
+                ThemeManager.saveCardThicknessForDay(context, selectedDay, t)
+                cardRefreshTrigger++
+            },
+            onSelectStyle = { s ->
+                ThemeManager.saveCardStyleForDay(context, selectedDay, s)
+                cardRefreshTrigger++
+            },
+            onApplyAll = { t, s ->
+                ThemeManager.applyCardSettingsToAllDays(context, t, s)
+                cardRefreshTrigger++
+                showCardCustomizeDialog = false
+            },
+            onDismiss = { showCardCustomizeDialog = false }
+        )
     }
 }
 
@@ -511,6 +587,8 @@ fun FullRoutineCard(
     studentCount: Int,
     status: BatchLiveStatus,
     themeConfig: AppThemeConfig,
+    cardThickness: CardThickness = CardThickness.NORMAL,
+    cardStyle: CardStyleType = CardStyleType.GLASS,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
     onCall: () -> Unit
@@ -535,49 +613,99 @@ fun FullRoutineCard(
         BatchLiveStatus.COMPLETED -> "DONE"
     }
 
-    // Outer Glassmorphic Container
+    val cardRadius = cardThickness.cornerRadiusDp.dp
+    val cardBgBrush = when (cardStyle) {
+        CardStyleType.GLASS -> themeConfig.cardGradientBrush
+        CardStyleType.NEON_OUTLINE -> Brush.verticalGradient(
+            listOf(
+                if (themeConfig.isDark) Color(0xFF050814).copy(alpha = 0.90f) else Color.White.copy(alpha = 0.95f),
+                if (themeConfig.isDark) Color(0xFF0A1124).copy(alpha = 0.85f) else Color(0xFFF8FAFC)
+            )
+        )
+        CardStyleType.GRADIENT_PILL -> Brush.linearGradient(
+            listOf(
+                themeConfig.primary.copy(alpha = if (themeConfig.isDark) 0.24f else 0.16f),
+                themeConfig.secondary.copy(alpha = if (themeConfig.isDark) 0.18f else 0.12f),
+                themeConfig.cardBackground
+            )
+        )
+        CardStyleType.MINIMAL_STRIPE -> Brush.verticalGradient(
+            listOf(themeConfig.cardBackground.copy(alpha = 0.95f), themeConfig.cardBackground.copy(alpha = 0.95f))
+        )
+        CardStyleType.ELEVATED_CLASSIC -> Brush.verticalGradient(
+            listOf(
+                if (themeConfig.isDark) Color(0xFF161F33) else Color.White,
+                if (themeConfig.isDark) Color(0xFF101726) else Color(0xFFF1F5F9)
+            )
+        )
+    }
+
+    val cardBorderBrush = when {
+        status == BatchLiveStatus.LIVE_NOW -> Brush.horizontalGradient(listOf(themeConfig.liveGlowColor, themeConfig.primary))
+        cardStyle == CardStyleType.NEON_OUTLINE -> Brush.horizontalGradient(listOf(themeConfig.primary, themeConfig.accent))
+        cardStyle == CardStyleType.MINIMAL_STRIPE -> Brush.horizontalGradient(listOf(Color.Transparent, Color.Transparent))
+        else -> themeConfig.cardBorderBrush
+    }
+
+    val borderWidth = when {
+        status == BatchLiveStatus.LIVE_NOW -> 1.6.dp
+        cardStyle == CardStyleType.NEON_OUTLINE -> 1.8.dp
+        cardStyle == CardStyleType.MINIMAL_STRIPE -> 0.5.dp
+        else -> 1.1.dp
+    }
+
+    // Outer Styled Container
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(18.dp))
-            .background(themeConfig.cardGradientBrush)
+            .clip(RoundedCornerShape(cardRadius))
+            .background(cardBgBrush)
             .border(
-                width = if (status == BatchLiveStatus.LIVE_NOW) 1.5.dp else 1.1.dp,
-                brush = if (status == BatchLiveStatus.LIVE_NOW) {
-                    Brush.horizontalGradient(listOf(themeConfig.liveGlowColor, themeConfig.primary))
-                } else {
-                    themeConfig.cardBorderBrush
-                },
-                shape = RoundedCornerShape(18.dp)
+                width = borderWidth,
+                brush = cardBorderBrush,
+                shape = RoundedCornerShape(cardRadius)
             )
             .clickable { onClick() }
     ) {
-        // Specular top highlight (Apple Glass reflection)
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(1.dp)
-                .background(
-                    Brush.horizontalGradient(
-                        listOf(
-                            Color.White.copy(alpha = if (themeConfig.isDark) 0.35f else 0.6f),
-                            Color.White.copy(alpha = 0.1f),
-                            Color.Transparent
+        if (cardStyle == CardStyleType.GLASS || cardStyle == CardStyleType.GRADIENT_PILL) {
+            // Specular top highlight
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(1.dp)
+                    .background(
+                        Brush.horizontalGradient(
+                            listOf(
+                                Color.White.copy(alpha = if (themeConfig.isDark) 0.35f else 0.6f),
+                                Color.White.copy(alpha = 0.1f),
+                                Color.Transparent
+                            )
                         )
                     )
-                )
-        )
+            )
+        }
 
         Row(
             modifier = Modifier
-                .padding(start = 10.dp, end = 14.dp, top = 12.dp, bottom = 12.dp)
+                .padding(
+                    start = 10.dp,
+                    end = 14.dp,
+                    top = cardThickness.verticalPaddingDp.dp,
+                    bottom = cardThickness.verticalPaddingDp.dp
+                )
                 .fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
             // Left Status Accent Indicator
             Box(
                 modifier = Modifier
-                    .width(4.dp)
-                    .height(46.dp)
+                    .width(if (cardStyle == CardStyleType.MINIMAL_STRIPE) 5.dp else 4.dp)
+                    .height(
+                        when (cardThickness) {
+                            CardThickness.SLIM -> 34.dp
+                            CardThickness.NORMAL -> 46.dp
+                            CardThickness.THICK -> 56.dp
+                        }
+                    )
                     .clip(RoundedCornerShape(4.dp))
                     .background(accentColor)
             )
@@ -604,26 +732,28 @@ fun FullRoutineCard(
                     Text(
                         text = timeFormatted,
                         style = MaterialTheme.typography.titleMedium.copy(
-                            fontSize = 14.5.sp,
-                            fontWeight = FontWeight.ExtraBold
+                            fontSize = if (cardThickness == CardThickness.SLIM) 13.sp else 14.5.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            fontFamily = themeConfig.fontFamily
                         ),
-                        color = themeConfig.timeCapsuleColor
+                        color = themeConfig.startTimeColor
                     )
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
                             Icons.Default.ArrowDownward,
                             contentDescription = null,
-                            tint = themeConfig.textSecondary,
+                            tint = themeConfig.endTimeColor,
                             modifier = Modifier.size(10.dp)
                         )
                         Spacer(modifier = Modifier.width(2.dp))
                         Text(
                             text = endTimeFormatted,
                             style = MaterialTheme.typography.labelSmall.copy(
-                                fontSize = 10.5.sp,
-                                fontWeight = FontWeight.SemiBold
+                                fontSize = if (cardThickness == CardThickness.SLIM) 9.5.sp else 10.5.sp,
+                                fontWeight = FontWeight.Bold,
+                                fontFamily = themeConfig.fontFamily
                             ),
-                            color = themeConfig.textSecondary
+                            color = themeConfig.endTimeColor
                         )
                     }
                 }
@@ -643,9 +773,10 @@ fun FullRoutineCard(
                     Text(
                         text = batch.name,
                         style = MaterialTheme.typography.titleMedium.copy(
-                            fontSize = 16.sp,
+                            fontSize = cardThickness.titleSizeSp.sp,
                             fontWeight = FontWeight.Bold,
-                            letterSpacing = 0.2.sp
+                            letterSpacing = 0.2.sp,
+                            fontFamily = themeConfig.fontFamily
                         ),
                         color = themeConfig.batchTitleColor,
                         maxLines = 1,
@@ -722,21 +853,173 @@ fun FullRoutineCard(
 
             Spacer(modifier = Modifier.width(8.dp))
 
-            // 4. Phone call button
+            // 4. Phone call button (Distinct callIconColor per theme)
             IconButton(
                 onClick = onCall,
                 modifier = Modifier
-                    .size(42.dp)
+                    .size(if (cardThickness == CardThickness.SLIM) 36.dp else 42.dp)
                     .clip(CircleShape)
-                    .background(themeConfig.primary.copy(alpha = 0.22f))
-                    .border(1.2.dp, themeConfig.primary.copy(alpha = 0.55f), CircleShape)
+                    .background(themeConfig.callIconColor.copy(alpha = 0.20f))
+                    .border(1.2.dp, themeConfig.callIconColor.copy(alpha = 0.6f), CircleShape)
             ) {
                 Icon(
                     Icons.Default.Call,
                     contentDescription = "Call",
-                    tint = themeConfig.primary,
-                    modifier = Modifier.size(20.dp)
+                    tint = themeConfig.callIconColor,
+                    modifier = Modifier.size(if (cardThickness == CardThickness.SLIM) 17.dp else 20.dp)
                 )
+            }
+        }
+    }
+}
+
+@Composable
+fun CardCustomizeDialog(
+    dayLabel: String,
+    currentThickness: CardThickness,
+    currentStyle: CardStyleType,
+    themeConfig: AppThemeConfig,
+    onSelectThickness: (CardThickness) -> Unit,
+    onSelectStyle: (CardStyleType) -> Unit,
+    onApplyAll: (CardThickness, CardStyleType) -> Unit,
+    onDismiss: () -> Unit
+) {
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(
+            shape = RoundedCornerShape(24.dp),
+            color = if (themeConfig.isDark) Color(0xFF0F172A) else Color.White,
+            border = androidx.compose.foundation.BorderStroke(1.dp, themeConfig.primary.copy(alpha = 0.35f)),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(
+                modifier = Modifier
+                    .padding(20.dp)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column {
+                        Text(
+                            text = "Customize $dayLabel Cards",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.ExtraBold,
+                            color = themeConfig.textPrimary
+                        )
+                        Text(
+                            text = "Adjust card thickness & visual style",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = themeConfig.textSecondary
+                        )
+                    }
+                    IconButton(onClick = onDismiss) {
+                        Icon(Icons.Default.Close, contentDescription = "Close", tint = themeConfig.textSecondary)
+                    }
+                }
+
+                Text(
+                    text = "Card Size (for $dayLabel)",
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 13.sp,
+                    color = themeConfig.primary
+                )
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    CardThickness.entries.forEach { t ->
+                        val selected = t == currentThickness
+                        Surface(
+                            onClick = { onSelectThickness(t) },
+                            shape = RoundedCornerShape(12.dp),
+                            color = if (selected) themeConfig.primary.copy(alpha = 0.2f) else themeConfig.cardBackground.copy(alpha = 0.5f),
+                            border = androidx.compose.foundation.BorderStroke(
+                                if (selected) 1.5.dp else 0.8.dp,
+                                if (selected) themeConfig.primary else themeConfig.cardBorder.copy(alpha = 0.4f)
+                            ),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text(
+                                text = t.label,
+                                fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium,
+                                fontSize = 12.sp,
+                                color = if (selected) themeConfig.primary else themeConfig.textPrimary,
+                                modifier = Modifier.padding(vertical = 10.dp),
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                            )
+                        }
+                    }
+                }
+
+                Text(
+                    text = "Card Style (for $dayLabel)",
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 13.sp,
+                    color = themeConfig.accent
+                )
+
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    CardStyleType.entries.forEach { style ->
+                        val selected = style == currentStyle
+                        Surface(
+                            onClick = { onSelectStyle(style) },
+                            shape = RoundedCornerShape(12.dp),
+                            color = if (selected) themeConfig.accent.copy(alpha = 0.16f) else themeConfig.cardBackground.copy(alpha = 0.45f),
+                            border = androidx.compose.foundation.BorderStroke(
+                                if (selected) 1.4.dp else 0.8.dp,
+                                if (selected) themeConfig.accent else themeConfig.cardBorder.copy(alpha = 0.35f)
+                            ),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Column {
+                                    Text(
+                                        text = style.label,
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 13.sp,
+                                        color = if (selected) themeConfig.accent else themeConfig.textPrimary
+                                    )
+                                    Text(
+                                        text = style.subtitle,
+                                        fontSize = 11.sp,
+                                        color = themeConfig.textSecondary
+                                    )
+                                }
+                                if (selected) {
+                                    Icon(Icons.Default.CheckCircle, contentDescription = null, tint = themeConfig.accent, modifier = Modifier.size(18.dp))
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    OutlinedButton(
+                        onClick = { onApplyAll(currentThickness, currentStyle) },
+                        modifier = Modifier.weight(1f),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, themeConfig.primary)
+                    ) {
+                        Text("Apply to All Days", fontSize = 12.sp, color = themeConfig.primary)
+                    }
+                    Button(
+                        onClick = onDismiss,
+                        modifier = Modifier.weight(1f),
+                        colors = ButtonDefaults.buttonColors(containerColor = themeConfig.primary)
+                    ) {
+                        Text("Done", fontWeight = FontWeight.Bold)
+                    }
+                }
             }
         }
     }

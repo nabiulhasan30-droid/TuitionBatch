@@ -1,11 +1,15 @@
 package com.tuitionbatch.app.ui.screens
 
+import android.app.Activity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
 import com.tuitionbatch.app.TuitionBatchApp
 import com.tuitionbatch.app.ui.components.AppDrawerContent
 import com.tuitionbatch.app.ui.components.DrawerDestination
@@ -25,6 +29,19 @@ fun MainScreen(
 
     var currentThemeId by remember { mutableIntStateOf(ThemeManager.getSavedThemeId(context)) }
     val currentThemeConfig = remember(currentThemeId) { ThemeManager.getThemeConfig(currentThemeId) }
+
+    val view = LocalView.current
+    if (!view.isInEditMode) {
+        SideEffect {
+            val activity = view.context as? Activity ?: return@SideEffect
+            val window = activity.window
+            window.statusBarColor = currentThemeConfig.statusBarColor.toArgb()
+            window.navigationBarColor = currentThemeConfig.statusBarColor.toArgb()
+            val controller = WindowCompat.getInsetsController(window, view)
+            controller.isAppearanceLightStatusBars = !currentThemeConfig.isDark
+            controller.isAppearanceLightNavigationBars = !currentThemeConfig.isDark
+        }
+    }
 
     var currentDestination by remember { mutableStateOf(DrawerDestination.ROUTINE) }
     var viewingBatchDetailId by remember { mutableStateOf<Long?>(initialBatchId) }

@@ -36,16 +36,16 @@ fun ThemeBackground(
             contentScale = ContentScale.Crop
         )
 
-        // 2. Frosted glass gradient overlay to ensure text contrast and legibility
+        // 2. Soft atmospheric gradient overlay so scenic artwork shines while keeping text legible
         Box(
             modifier = Modifier
                 .fillMaxSize()
                 .background(
                     Brush.verticalGradient(
                         listOf(
-                            themeConfig.cardBackground.copy(alpha = if (themeConfig.isDark) 0.50f else 0.35f),
-                            themeConfig.cardBackground.copy(alpha = if (themeConfig.isDark) 0.70f else 0.55f),
-                            themeConfig.cardBackground.copy(alpha = if (themeConfig.isDark) 0.85f else 0.75f)
+                            themeConfig.statusBarColor.copy(alpha = if (themeConfig.isDark) 0.25f else 0.15f),
+                            themeConfig.cardBackground.copy(alpha = if (themeConfig.isDark) 0.38f else 0.28f),
+                            themeConfig.cardBackground.copy(alpha = if (themeConfig.isDark) 0.56f else 0.45f)
                         )
                     )
                 )

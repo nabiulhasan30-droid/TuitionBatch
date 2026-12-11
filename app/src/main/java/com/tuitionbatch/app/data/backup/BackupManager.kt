@@ -9,7 +9,10 @@ import com.tuitionbatch.app.data.local.entity.FeeRecordEntity
 import com.tuitionbatch.app.data.local.entity.NoteEntity
 import com.tuitionbatch.app.data.local.entity.StudentEntity
 import com.tuitionbatch.app.notification.AlarmScheduler
+import com.tuitionbatch.app.ui.theme.CardStyleType
+import com.tuitionbatch.app.ui.theme.CardThickness
 import com.tuitionbatch.app.ui.theme.ThemeManager
+import java.util.Calendar
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -45,9 +48,21 @@ object BackupManager {
         val notes = database.noteDao().getAllNotesSync()
 
         val holidayPrefs = context.getSharedPreferences(HOLIDAY_PREFS, Context.MODE_PRIVATE)
+        val days = listOf(
+            Calendar.SATURDAY, Calendar.SUNDAY, Calendar.MONDAY,
+            Calendar.TUESDAY, Calendar.WEDNESDAY, Calendar.THURSDAY, Calendar.FRIDAY
+        )
+        val thicknessObj = JSONObject().apply {
+            days.forEach { d -> put(d.toString(), ThemeManager.getCardThicknessForDay(context, d).name) }
+        }
+        val styleObj = JSONObject().apply {
+            days.forEach { d -> put(d.toString(), ThemeManager.getCardStyleForDay(context, d).name) }
+        }
         val settingsObj = JSONObject().apply {
             put("selectedThemeId", ThemeManager.getSavedThemeId(context))
             put("lastHolidayNotifiedDate", holidayPrefs.getString(KEY_LAST_HOLIDAY_DATE, ""))
+            put("dayCardThickness", thicknessObj)
+            put("dayCardStyle", styleObj)
         }
 
         val batchesArr = JSONArray().apply {
@@ -192,6 +207,20 @@ object BackupManager {
                         .edit()
                         .putString(KEY_LAST_HOLIDAY_DATE, settings.optString("lastHolidayNotifiedDate", ""))
                         .apply()
+                }
+                settings.optJSONObject("dayCardThickness")?.let { tObj ->
+                    tObj.keys().forEach { k ->
+                        val d = k.toIntOrNull()
+                        val t = CardThickness.entries.find { it.name == tObj.optString(k) }
+                        if (d != null && t != null) ThemeManager.saveCardThicknessForDay(context, d, t)
+                    }
+                }
+                settings.optJSONObject("dayCardStyle")?.let { sObj ->
+                    sObj.keys().forEach { k ->
+                        val d = k.toIntOrNull()
+                        val s = CardStyleType.entries.find { it.name == sObj.optString(k) }
+                        if (d != null && s != null) ThemeManager.saveCardStyleForDay(context, d, s)
+                    }
                 }
             }
 
