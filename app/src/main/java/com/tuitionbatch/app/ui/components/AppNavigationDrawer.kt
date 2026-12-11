@@ -32,7 +32,8 @@ enum class DrawerDestination {
     ADD_BATCH,
     ADD_STUDENT,
     THEME_PICKER,
-    ALARM_INFO
+    ALARM_INFO,
+    BACKUP_SYNC
 }
 
 @Composable
@@ -298,6 +299,14 @@ fun AppDrawerContent(
                 isSelected = false,
                 themeConfig = themeConfig,
                 onClick = { onNavigate(DrawerDestination.ALARM_INFO) }
+            )
+
+            DrawerItem(
+                title = "☁️ অনলাইন ব্যাকআপ ও রিস্টোর",
+                icon = Icons.Default.CloudSync,
+                isSelected = false,
+                themeConfig = themeConfig,
+                onClick = { onNavigate(DrawerDestination.BACKUP_SYNC) }
             )
 
             Spacer(modifier = Modifier.height(24.dp))

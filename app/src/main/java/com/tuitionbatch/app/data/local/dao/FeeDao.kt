@@ -24,6 +24,15 @@ interface FeeDao {
     @Update
     suspend fun updateFeeRecord(feeRecord: FeeRecordEntity)
 
+    @Query("SELECT * FROM fee_records")
+    suspend fun getAllFeeRecordsSync(): List<FeeRecordEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertFeeRecords(records: List<FeeRecordEntity>)
+
+    @Query("DELETE FROM fee_records")
+    suspend fun deleteAllFeeRecords()
+
     @Delete
     suspend fun deleteFeeRecord(feeRecord: FeeRecordEntity)
 }

@@ -30,6 +30,15 @@ interface StudentDao {
     @Update
     suspend fun updateStudent(student: StudentEntity)
 
+    @Query("SELECT * FROM students")
+    suspend fun getAllStudentsSync(): List<StudentEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertStudents(students: List<StudentEntity>)
+
+    @Query("DELETE FROM students")
+    suspend fun deleteAllStudents()
+
     @Delete
     suspend fun deleteStudent(student: StudentEntity)
 }

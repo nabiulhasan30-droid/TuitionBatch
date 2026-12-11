@@ -6,6 +6,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import com.tuitionbatch.app.TuitionBatchApp
 import com.tuitionbatch.app.ui.components.AppDrawerContent
 import com.tuitionbatch.app.ui.components.DrawerDestination
 import com.tuitionbatch.app.ui.theme.ThemeManager
@@ -33,6 +34,17 @@ fun MainScreen(
     var showAddBatchDialog by remember { mutableStateOf(false) }
     var showAddStudentDialog by remember { mutableStateOf(false) }
     var showAlarmInfoDialog by remember { mutableStateOf(false) }
+    var showBackupSyncDialog by remember { mutableStateOf(false) }
+
+    val app = context.applicationContext as TuitionBatchApp
+    DisposableEffect(app) {
+        app.cloudSyncManager.onSettingsRestored = {
+            currentThemeId = ThemeManager.getSavedThemeId(context)
+        }
+        onDispose {
+            app.cloudSyncManager.onSettingsRestored = null
+        }
+    }
 
     val activeBatches by viewModel.activeBatches.collectAsState()
     val totalStudents by viewModel.totalActiveStudents.collectAsState()
@@ -58,6 +70,7 @@ fun MainScreen(
                         DrawerDestination.ADD_BATCH -> showAddBatchDialog = true
                         DrawerDestination.ADD_STUDENT -> showAddStudentDialog = true
                         DrawerDestination.ALARM_INFO -> showAlarmInfoDialog = true
+                        DrawerDestination.BACKUP_SYNC -> showBackupSyncDialog = true
                     }
                 }
             )
@@ -171,6 +184,16 @@ fun MainScreen(
     if (showAlarmInfoDialog) {
         AlarmInfoDialog(
             onDismiss = { showAlarmInfoDialog = false }
+        )
+    }
+
+    if (showBackupSyncDialog) {
+        BackupSyncDialog(
+            themeConfig = currentThemeConfig,
+            onSettingsRestored = {
+                currentThemeId = ThemeManager.getSavedThemeId(context)
+            },
+            onDismiss = { showBackupSyncDialog = false }
         )
     }
 }

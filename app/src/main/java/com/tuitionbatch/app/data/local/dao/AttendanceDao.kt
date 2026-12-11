@@ -18,6 +18,12 @@ interface AttendanceDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun recordAttendanceBatch(attendanceList: List<AttendanceEntity>)
 
+    @Query("SELECT * FROM attendance")
+    suspend fun getAllAttendanceSync(): List<AttendanceEntity>
+
+    @Query("DELETE FROM attendance")
+    suspend fun deleteAllAttendance()
+
     @Query("DELETE FROM attendance WHERE batchId = :batchId AND dateMillis = :dateMillis")
     suspend fun deleteAttendanceForDate(batchId: Long, dateMillis: Long)
 }

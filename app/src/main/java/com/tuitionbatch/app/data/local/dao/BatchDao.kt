@@ -15,6 +15,15 @@ interface BatchDao {
     @Query("SELECT * FROM batches WHERE isActive = 1")
     suspend fun getActiveBatchesSync(): List<BatchEntity>
 
+    @Query("SELECT * FROM batches")
+    suspend fun getAllBatchesSync(): List<BatchEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertBatches(batches: List<BatchEntity>)
+
+    @Query("DELETE FROM batches")
+    suspend fun deleteAllBatches()
+
     @Query("SELECT * FROM batches WHERE id = :batchId LIMIT 1")
     fun getBatchById(batchId: Long): Flow<BatchEntity?>
 
