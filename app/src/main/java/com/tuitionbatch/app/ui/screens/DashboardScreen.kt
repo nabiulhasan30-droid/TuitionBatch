@@ -265,8 +265,8 @@ fun DashboardScreen(
     if (showAddBatchDialog) {
         AddEditBatchDialog(
             onDismiss = { showAddBatchDialog = false },
-            onSave = { newBatch ->
-                viewModel.insertBatch(newBatch)
+            onSaveWithContacts = { newBatch, contacts, removedIds ->
+                viewModel.saveBatchWithContacts(newBatch, contacts, removedIds)
                 showAddBatchDialog = false
             }
         )

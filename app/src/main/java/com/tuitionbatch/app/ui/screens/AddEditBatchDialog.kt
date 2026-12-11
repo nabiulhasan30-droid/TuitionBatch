@@ -1,5 +1,9 @@
 package com.tuitionbatch.app.ui.screens
 
+import android.content.Intent
+import android.provider.ContactsContract
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -19,23 +23,36 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.tuitionbatch.app.TuitionBatchApp
 import com.tuitionbatch.app.data.local.entity.BatchEntity
+import com.tuitionbatch.app.data.local.entity.StudentEntity
 import com.tuitionbatch.app.notification.AlarmScheduler
 import java.util.Calendar
+
+data class BatchContactEntry(
+    val studentId: Long = 0L,
+    val name: String = "",
+    val phone: String = "",
+    val existingStudent: StudentEntity? = null
+)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddEditBatchDialog(
     initialBatch: BatchEntity? = null,
     onDismiss: () -> Unit,
-    onSave: (BatchEntity) -> Unit
+    onSave: (BatchEntity) -> Unit = {},
+    onSaveWithContacts: ((BatchEntity, List<BatchContactEntry>, List<Long>) -> Unit)? = null
 ) {
+    val context = LocalContext.current
+    val app = context.applicationContext as TuitionBatchApp
     var name by remember { mutableStateOf(initialBatch?.name ?: "") }
     var subject by remember { mutableStateOf(initialBatch?.subject ?: "") }
     var grade by remember { mutableStateOf(initialBatch?.grade ?: "") }
@@ -60,6 +77,72 @@ fun AddEditBatchDialog(
     }
 
     var selectedColor by remember { mutableStateOf(initialBatch?.colorHex ?: "#1E40AF") }
+
+    // Students & Phone Numbers in this batch
+    val contactEntries = remember { mutableStateListOf<BatchContactEntry>() }
+    val removedStudentIds = remember { mutableStateListOf<Long>() }
+    var pickingContactIndex by remember { mutableStateOf<Int?>(null) }
+
+    LaunchedEffect(initialBatch?.id) {
+        if (initialBatch != null && initialBatch.id != 0L) {
+            val students = app.repository.getStudentsForBatchSync(initialBatch.id)
+            contactEntries.clear()
+            students.forEach { s ->
+                contactEntries.add(
+                    BatchContactEntry(
+                        studentId = s.id,
+                        name = s.name,
+                        phone = s.studentPhone.ifBlank { s.guardianPhone },
+                        existingStudent = s
+                    )
+                )
+            }
+        }
+    }
+
+    val contactPickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        val uri = result.data?.data ?: return@rememberLauncherForActivityResult
+        val projection = arrayOf(
+            ContactsContract.CommonDataKinds.Phone.NUMBER,
+            ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME
+        )
+        try {
+            context.contentResolver.query(uri, projection, null, null, null)?.use { cursor ->
+                if (cursor.moveToFirst()) {
+                    val numberIdx = cursor.getColumnIndex(ContactsContract.CommonDataKinds.Phone.NUMBER)
+                    val nameIdx = cursor.getColumnIndex(ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME)
+                    val rawNumber = if (numberIdx != -1) cursor.getString(numberIdx) else ""
+                    val contactName = if (nameIdx != -1) cursor.getString(nameIdx) else ""
+                    val cleanNumber = rawNumber.replace(" ", "").replace("-", "")
+
+                    val targetIdx = pickingContactIndex
+                    if (targetIdx != null && targetIdx in contactEntries.indices) {
+                        val old = contactEntries[targetIdx]
+                        contactEntries[targetIdx] = old.copy(
+                            name = old.name.ifBlank { contactName },
+                            phone = cleanNumber
+                        )
+                    } else {
+                        contactEntries.add(
+                            BatchContactEntry(
+                                name = contactName,
+                                phone = cleanNumber
+                            )
+                        )
+                    }
+                }
+            }
+        } catch (_: Exception) {
+        }
+    }
+
+    val openContactPicker = { indexOrNull: Int? ->
+        pickingContactIndex = indexOrNull
+        val intent = Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Phone.CONTENT_URI)
+        contactPickerLauncher.launch(intent)
+    }
 
     // Time picker target: null = closed, -1 = default time, >0 = specific Calendar.DAY_OF_WEEK
     var timePickerTargetDay by remember { mutableStateOf<Int?>(null) }
@@ -400,6 +483,142 @@ fun AddEditBatchDialog(
 
                 Spacer(modifier = Modifier.height(14.dp))
 
+                // Students & Phone Numbers Section
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.28f),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.25f)),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier.padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    Icons.Default.ContactPhone,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.secondary,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = "Students & Phone Numbers (${contactEntries.size})",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            }
+                        }
+
+                        if (contactEntries.isEmpty()) {
+                            Text(
+                                text = "Add student numbers directly from your Contacts or manually.",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        } else {
+                            contactEntries.forEachIndexed { idx, entry ->
+                                Surface(
+                                    shape = RoundedCornerShape(12.dp),
+                                    color = MaterialTheme.colorScheme.surface,
+                                    border = BorderStroke(0.8.dp, MaterialTheme.colorScheme.outlineVariant),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Column(
+                                        modifier = Modifier.padding(8.dp),
+                                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                        ) {
+                                            OutlinedTextField(
+                                                value = entry.name,
+                                                onValueChange = { newName ->
+                                                    contactEntries[idx] = entry.copy(name = newName)
+                                                },
+                                                label = { Text("Name", fontSize = 11.sp) },
+                                                singleLine = true,
+                                                modifier = Modifier.weight(1f),
+                                                shape = RoundedCornerShape(10.dp)
+                                            )
+                                            IconButton(
+                                                onClick = { openContactPicker(idx) },
+                                                modifier = Modifier.size(36.dp)
+                                            ) {
+                                                Icon(
+                                                    Icons.Default.ContactPhone,
+                                                    contentDescription = "Pick from Contacts",
+                                                    tint = MaterialTheme.colorScheme.primary,
+                                                    modifier = Modifier.size(20.dp)
+                                                )
+                                            }
+                                            IconButton(
+                                                onClick = {
+                                                    if (entry.studentId != 0L) {
+                                                        removedStudentIds.add(entry.studentId)
+                                                    }
+                                                    contactEntries.removeAt(idx)
+                                                },
+                                                modifier = Modifier.size(36.dp)
+                                            ) {
+                                                Icon(
+                                                    Icons.Default.DeleteOutline,
+                                                    contentDescription = "Remove",
+                                                    tint = MaterialTheme.colorScheme.error,
+                                                    modifier = Modifier.size(20.dp)
+                                                )
+                                            }
+                                        }
+                                        OutlinedTextField(
+                                            value = entry.phone,
+                                            onValueChange = { newPhone ->
+                                                contactEntries[idx] = entry.copy(phone = newPhone)
+                                            },
+                                            label = { Text("Phone Number", fontSize = 11.sp) },
+                                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+                                            singleLine = true,
+                                            modifier = Modifier.fillMaxWidth(),
+                                            shape = RoundedCornerShape(10.dp)
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            FilledTonalButton(
+                                onClick = { openContactPicker(null) },
+                                modifier = Modifier.weight(1f),
+                                shape = RoundedCornerShape(10.dp)
+                            ) {
+                                Icon(Icons.Default.ContactPhone, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text("From Contacts", fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
+                            }
+                            OutlinedButton(
+                                onClick = { contactEntries.add(BatchContactEntry()) },
+                                modifier = Modifier.weight(1f),
+                                shape = RoundedCornerShape(10.dp)
+                            ) {
+                                Icon(Icons.Default.PersonAdd, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text("Add Manually", fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
+                            }
+                        }
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(14.dp))
+
                 // Color Tag Picker
                 Text(
                     text = "Batch Color Tag",
@@ -464,7 +683,11 @@ fun AddEditBatchDialog(
                                 colorHex = selectedColor,
                                 dayTimes = finalDayTimes
                             )
-                            onSave(batch)
+                            if (onSaveWithContacts != null) {
+                                onSaveWithContacts(batch, contactEntries.toList(), removedStudentIds.toList())
+                            } else {
+                                onSave(batch)
+                            }
                         }
                     },
                     modifier = Modifier

@@ -165,8 +165,8 @@ fun BatchesScreen(
     if (showAddBatchDialog) {
         AddEditBatchDialog(
             onDismiss = { showAddBatchDialog = false },
-            onSave = { newBatch ->
-                viewModel.insertBatch(newBatch)
+            onSaveWithContacts = { newBatch, contacts, removedIds ->
+                viewModel.saveBatchWithContacts(newBatch, contacts, removedIds)
                 showAddBatchDialog = false
             }
         )
@@ -176,8 +176,8 @@ fun BatchesScreen(
         AddEditBatchDialog(
             initialBatch = batchToEdit,
             onDismiss = { batchToEdit = null },
-            onSave = { updated ->
-                viewModel.updateBatch(updated)
+            onSaveWithContacts = { updated, contacts, removedIds ->
+                viewModel.saveBatchWithContacts(updated, contacts, removedIds)
                 batchToEdit = null
             }
         )

@@ -87,6 +87,50 @@ class MainViewModel(
         }
     }
 
+    fun saveBatchWithContacts(
+        batch: BatchEntity,
+        contactEntries: List<com.tuitionbatch.app.ui.screens.BatchContactEntry>,
+        removedStudentIds: List<Long> = emptyList()
+    ) {
+        viewModelScope.launch {
+            val batchId = if (batch.id == 0L) {
+                repository.insertBatch(batch)
+            } else {
+                repository.updateBatch(batch)
+                batch.id
+            }
+            val savedBatch = batch.copy(id = batchId)
+            AlarmScheduler.schedule15MinReminder(getApplication(), savedBatch)
+
+            removedStudentIds.forEach { sid ->
+                repository.getStudentById(sid)?.let { repository.deleteStudent(it) }
+            }
+
+            contactEntries.forEach { entry ->
+                if (entry.name.isNotBlank() || entry.phone.isNotBlank()) {
+                    val finalName = entry.name.trim().ifBlank { entry.phone.trim() }
+                    if (entry.existingStudent != null) {
+                        repository.updateStudent(
+                            entry.existingStudent.copy(
+                                batchId = batchId,
+                                name = finalName,
+                                studentPhone = entry.phone.trim()
+                            )
+                        )
+                    } else {
+                        repository.insertStudent(
+                            StudentEntity(
+                                batchId = batchId,
+                                name = finalName,
+                                studentPhone = entry.phone.trim()
+                            )
+                        )
+                    }
+                }
+            }
+        }
+    }
+
     // ----------------- Student Actions -----------------
 
     fun insertStudent(student: StudentEntity) {
