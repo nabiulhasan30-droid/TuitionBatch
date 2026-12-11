@@ -200,6 +200,7 @@ fun MainScreen(
 
     if (showAlarmInfoDialog) {
         AlarmInfoDialog(
+            viewModel = viewModel,
             onDismiss = { showAlarmInfoDialog = false }
         )
     }

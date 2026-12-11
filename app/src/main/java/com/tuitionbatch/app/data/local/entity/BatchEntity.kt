@@ -19,7 +19,11 @@ data class BatchEntity(
     val colorHex: String = "#1E40AF",
     val isActive: Boolean = true,
     val notes: String = "",
-    val dayTimes: Map<Int, Pair<Int, Int>> = emptyMap()
+    val dayTimes: Map<Int, Pair<Int, Int>> = emptyMap(),
+    val alarmEnabled: Boolean = true,
+    val alarmOffsetMinutes: Int = 15,
+    val alarmToneUri: String = "",
+    val alarmToneTitle: String = "Default Alarm"
 ) {
     fun getTimeForDay(dayOfWeek: Int): Pair<Int, Int> {
         return dayTimes[dayOfWeek] ?: Pair(startTimeHour, startTimeMinute)

@@ -1,7 +1,12 @@
 package com.tuitionbatch.app.ui.screens
 
+import android.app.Activity
 import android.content.Intent
+import android.media.RingtoneManager
+import android.net.Uri
+import android.os.Build
 import android.provider.ContactsContract
+import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
@@ -77,6 +82,70 @@ fun AddEditBatchDialog(
     }
 
     var selectedColor by remember { mutableStateOf(initialBatch?.colorHex ?: "#1E40AF") }
+
+    // Manual Alarm & Custom Tone states
+    var alarmEnabled by remember { mutableStateOf(initialBatch?.alarmEnabled ?: true) }
+    var alarmOffsetMinutes by remember { mutableIntStateOf(initialBatch?.alarmOffsetMinutes ?: 15) }
+    var alarmToneUri by remember { mutableStateOf(initialBatch?.alarmToneUri ?: "") }
+    var alarmToneTitle by remember { mutableStateOf(initialBatch?.alarmToneTitle ?: "Default Alarm") }
+    var customOffsetStr by remember {
+        mutableStateOf(
+            if ((initialBatch?.alarmOffsetMinutes ?: 15) !in listOf(0, 5, 10, 15, 30)) {
+                (initialBatch?.alarmOffsetMinutes ?: 15).toString()
+            } else ""
+        )
+    }
+
+    val ringtonePickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            val pickedUri: Uri? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                result.data?.getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI, Uri::class.java)
+            } else {
+                @Suppress("DEPRECATION")
+                result.data?.getParcelableExtra(RingtoneManager.EXTRA_RINGTONE_PICKED_URI)
+            }
+            if (pickedUri != null) {
+                alarmToneUri = pickedUri.toString()
+                alarmToneTitle = try {
+                    RingtoneManager.getRingtone(context, pickedUri)?.getTitle(context) ?: "Custom Tone"
+                } catch (_: Exception) {
+                    "Custom Tone"
+                }
+            } else {
+                alarmToneUri = ""
+                alarmToneTitle = "Default Alarm"
+            }
+        }
+    }
+
+    val audioFileLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            try {
+                context.contentResolver.takePersistableUriPermission(
+                    uri,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION
+                )
+            } catch (_: Exception) {
+            }
+            alarmToneUri = uri.toString()
+            alarmToneTitle = try {
+                var displayName = "Custom Audio"
+                context.contentResolver.query(uri, null, null, null, null)?.use { cursor ->
+                    val nameIdx = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                    if (cursor.moveToFirst() && nameIdx != -1) {
+                        displayName = cursor.getString(nameIdx) ?: "Custom Audio"
+                    }
+                }
+                displayName
+            } catch (_: Exception) {
+                "Custom Audio"
+            }
+        }
+    }
 
     // Students & Phone Numbers in this batch
     val contactEntries = remember { mutableStateListOf<BatchContactEntry>() }
@@ -451,11 +520,151 @@ fun AddEditBatchDialog(
                         }
 
                         Spacer(modifier = Modifier.height(6.dp))
-                        Text(
-                            text = "🔔 15-min prior reminder adjusts automatically per day.",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(14.dp))
+
+                // Manual Alarm & Custom Tone Section
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.30f),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.3f)),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier.padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    Icons.Default.Alarm,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.tertiary,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Column {
+                                    Text(
+                                        text = "Batch Alarm & Tone",
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                    Text(
+                                        text = if (alarmEnabled) "Exact alarm active" else "Alarm muted for this batch",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                            Switch(
+                                checked = alarmEnabled,
+                                onCheckedChange = { alarmEnabled = it }
+                            )
+                        }
+
+                        AnimatedVisibility(visible = alarmEnabled) {
+                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text(
+                                    text = "Ring Before Class:",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    listOf(0 to "Exact", 5 to "5m", 10 to "10m", 15 to "15m", 30 to "30m").forEach { (mins, label) ->
+                                        FilterChip(
+                                            selected = alarmOffsetMinutes == mins && customOffsetStr.isBlank(),
+                                            onClick = {
+                                                alarmOffsetMinutes = mins
+                                                customOffsetStr = ""
+                                            },
+                                            label = { Text(label, fontSize = 10.5.sp) }
+                                        )
+                                    }
+                                }
+
+                                OutlinedTextField(
+                                    value = customOffsetStr,
+                                    onValueChange = { txt ->
+                                        val digits = txt.filter { it.isDigit() }
+                                        customOffsetStr = digits
+                                        digits.toIntOrNull()?.let { alarmOffsetMinutes = it.coerceIn(0, 180) }
+                                    },
+                                    label = { Text("Or custom minutes before class (0–180)", fontSize = 11.sp) },
+                                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                    singleLine = true,
+                                    modifier = Modifier.fillMaxWidth(),
+                                    shape = RoundedCornerShape(10.dp)
+                                )
+
+                                // Alarm Tone Selector
+                                Surface(
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = MaterialTheme.colorScheme.surface,
+                                    border = BorderStroke(0.8.dp, MaterialTheme.colorScheme.outlineVariant),
+                                    modifier = Modifier.fillMaxWidth()
+                                ) {
+                                    Column(
+                                        modifier = Modifier.padding(10.dp),
+                                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                            Icon(
+                                                Icons.Default.MusicNote,
+                                                contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.primary,
+                                                modifier = Modifier.size(16.dp)
+                                            )
+                                            Spacer(modifier = Modifier.width(6.dp))
+                                            Text(
+                                                text = "Tone: $alarmToneTitle",
+                                                fontSize = 12.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                maxLines = 1
+                                            )
+                                        }
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                        ) {
+                                            FilledTonalButton(
+                                                onClick = {
+                                                    val intent = Intent(RingtoneManager.ACTION_RINGTONE_PICKER).apply {
+                                                        putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_ALL)
+                                                        putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, "Select Batch Alarm Tone")
+                                                        putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true)
+                                                        putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
+                                                        if (alarmToneUri.isNotBlank()) {
+                                                            putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, Uri.parse(alarmToneUri))
+                                                        }
+                                                    }
+                                                    ringtonePickerLauncher.launch(intent)
+                                                },
+                                                modifier = Modifier.weight(1f),
+                                                shape = RoundedCornerShape(10.dp)
+                                            ) {
+                                                Text("System Tones", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                            }
+                                            OutlinedButton(
+                                                onClick = { audioFileLauncher.launch(arrayOf("audio/*")) },
+                                                modifier = Modifier.weight(1f),
+                                                shape = RoundedCornerShape(10.dp)
+                                            ) {
+                                                Text("Audio File", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
 
@@ -669,7 +878,11 @@ fun AddEditBatchDialog(
                                 monthlyFee = fee,
                                 location = location.trim(),
                                 colorHex = selectedColor,
-                                dayTimes = finalDayTimes
+                                dayTimes = finalDayTimes,
+                                alarmEnabled = alarmEnabled,
+                                alarmOffsetMinutes = alarmOffsetMinutes,
+                                alarmToneUri = alarmToneUri,
+                                alarmToneTitle = alarmToneTitle
                             )).copy(
                                 name = name.trim(),
                                 subject = subject.trim(),
@@ -681,7 +894,11 @@ fun AddEditBatchDialog(
                                 monthlyFee = fee,
                                 location = location.trim(),
                                 colorHex = selectedColor,
-                                dayTimes = finalDayTimes
+                                dayTimes = finalDayTimes,
+                                alarmEnabled = alarmEnabled,
+                                alarmOffsetMinutes = alarmOffsetMinutes,
+                                alarmToneUri = alarmToneUri,
+                                alarmToneTitle = alarmToneTitle
                             )
                             if (onSaveWithContacts != null) {
                                 onSaveWithContacts(batch, contactEntries.toList(), removedStudentIds.toList())

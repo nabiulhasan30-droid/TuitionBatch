@@ -16,8 +16,12 @@ import com.tuitionbatch.app.util.HolidayInfo
 object NotificationHelper {
 
     const val CHANNEL_ID = "tuition_routine_reminders"
-    private const val CHANNEL_NAME = "Tuition Routine 15-Min Reminders"
-    private const val CHANNEL_DESC = "Alerts 15 minutes before scheduled tuition batch classes"
+    private const val CHANNEL_NAME = "Tuition Routine Reminders"
+    private const val CHANNEL_DESC = "Alerts before scheduled tuition batch classes"
+
+    const val ALARM_CHANNEL_ID = "tuition_exact_alarms"
+    private const val ALARM_CHANNEL_NAME = "Tuition Batch Alarms"
+    private const val ALARM_CHANNEL_DESC = "Exact-time alarm ringing with custom tone"
 
     const val HOLIDAY_CHANNEL_ID = "wb_holidays_channel"
     private const val HOLIDAY_CHANNEL_NAME = "West Bengal Calendar & Holidays"
@@ -57,9 +61,22 @@ object NotificationHelper {
                 setSound(soundUri, audioAttributes)
             }
 
+            val alarmChannel = NotificationChannel(
+                ALARM_CHANNEL_ID,
+                ALARM_CHANNEL_NAME,
+                NotificationManager.IMPORTANCE_HIGH
+            ).apply {
+                description = ALARM_CHANNEL_DESC
+                enableLights(true)
+                lightColor = 0xFF1E3A8A.toInt()
+                setSound(null, null)
+                enableVibration(false)
+            }
+
             val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             notificationManager.createNotificationChannel(routineChannel)
             notificationManager.createNotificationChannel(holidayChannel)
+            notificationManager.createNotificationChannel(alarmChannel)
         }
     }
 

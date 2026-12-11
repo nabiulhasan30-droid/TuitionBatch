@@ -10,6 +10,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.core.content.ContextCompat
+import com.tuitionbatch.app.notification.AlarmSoundService
 import com.tuitionbatch.app.notification.NotificationHelper
 import com.tuitionbatch.app.ui.screens.MainScreen
 import com.tuitionbatch.app.ui.theme.TuitionBatchTheme
@@ -57,6 +58,10 @@ class MainActivity : ComponentActivity() {
             requestPermissionsLauncher.launch(requiredPerms.toTypedArray())
         } else {
             checkAndNotifyTodayHoliday()
+        }
+
+        if (intent.getBooleanExtra("EXTRA_STOP_ALARM", false)) {
+            AlarmSoundService.stop(this)
         }
 
         val launchBatchId = intent.getLongExtra("EXTRA_BATCH_ID", -1L).takeIf { it != -1L }

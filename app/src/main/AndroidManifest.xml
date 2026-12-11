@@ -9,6 +9,8 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.CALL_PHONE" />
     <uses-permission android:name="android.permission.READ_CONTACTS" />
 
@@ -32,11 +34,18 @@
             </intent-filter>
         </activity>
 
-        <!-- Broadcast Receiver for 15-minute prior tuition reminder alarms -->
+        <!-- Broadcast Receiver for tuition reminder alarms -->
         <receiver
             android:name=".receiver.TuitionReminderReceiver"
             android:enabled="true"
             android:exported="false" />
+
+        <!-- Foreground Service for playing custom alarm tone & vibration -->
+        <service
+            android:name=".notification.AlarmSoundService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
 
         <!-- Reschedule alarms when device reboots -->
         <receiver

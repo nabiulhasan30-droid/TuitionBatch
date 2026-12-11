@@ -18,7 +18,7 @@ import com.tuitionbatch.app.data.local.entity.*
         FeeRecordEntity::class,
         NoteEntity::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = false
 )
 @TypeConverters(Converters::class)
@@ -40,6 +40,15 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        private val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE batches ADD COLUMN alarmEnabled INTEGER NOT NULL DEFAULT 1")
+                db.execSQL("ALTER TABLE batches ADD COLUMN alarmOffsetMinutes INTEGER NOT NULL DEFAULT 15")
+                db.execSQL("ALTER TABLE batches ADD COLUMN alarmToneUri TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE batches ADD COLUMN alarmToneTitle TEXT NOT NULL DEFAULT 'Default Alarm'")
+            }
+        }
+
         fun getInstance(context: Context): AppDatabase {
             return INSTANCE ?: synchronized(this) {
                 val instance = Room.databaseBuilder(
@@ -47,7 +56,7 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "tuition_batch_db"
                 )
-                    .addMigrations(MIGRATION_1_2)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                     .fallbackToDestructiveMigration()
                     .build()
                 INSTANCE = instance

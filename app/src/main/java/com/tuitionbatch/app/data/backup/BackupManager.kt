@@ -81,6 +81,10 @@ object BackupManager {
                     put("colorHex", b.colorHex)
                     put("isActive", b.isActive)
                     put("notes", b.notes)
+                    put("alarmEnabled", b.alarmEnabled)
+                    put("alarmOffsetMinutes", b.alarmOffsetMinutes)
+                    put("alarmToneUri", b.alarmToneUri)
+                    put("alarmToneTitle", b.alarmToneTitle)
                     put("dayTimes", JSONObject().apply {
                         b.dayTimes.forEach { (day, hm) ->
                             put(day.toString(), "${hm.first}:${hm.second}")
@@ -272,7 +276,11 @@ object BackupManager {
                 colorHex = o.optString("colorHex", "#1E40AF"),
                 isActive = o.optBoolean("isActive", true),
                 notes = o.optString("notes", ""),
-                dayTimes = dayTimes
+                dayTimes = dayTimes,
+                alarmEnabled = o.optBoolean("alarmEnabled", true),
+                alarmOffsetMinutes = o.optInt("alarmOffsetMinutes", 15),
+                alarmToneUri = o.optString("alarmToneUri", ""),
+                alarmToneTitle = o.optString("alarmToneTitle", "Default Alarm")
             )
         }
     }
