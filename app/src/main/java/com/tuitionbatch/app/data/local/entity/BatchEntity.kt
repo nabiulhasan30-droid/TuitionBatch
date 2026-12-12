@@ -20,14 +20,20 @@ data class BatchEntity(
     val isActive: Boolean = true,
     val notes: String = "",
     val dayTimes: Map<Int, Pair<Int, Int>> = emptyMap(),
-    val alarmEnabled: Boolean = true,
+    val alarmEnabled: Boolean = false,
     val alarmOffsetMinutes: Int = 15,
     val alarmToneUri: String = "",
     val alarmToneTitle: String = "Default Alarm",
-    val dayAlarmTimes: Map<Int, Pair<Int, Int>> = emptyMap()
+    val dayAlarmTimes: Map<Int, Pair<Int, Int>> = emptyMap(),
+    val alarmEnabledDays: List<Int> = emptyList()
 ) {
     fun getTimeForDay(dayOfWeek: Int): Pair<Int, Int> {
         return dayTimes[dayOfWeek] ?: Pair(startTimeHour, startTimeMinute)
+    }
+
+    fun isAlarmActiveForDay(dayOfWeek: Int): Boolean {
+        if (!alarmEnabled) return false
+        return if (alarmEnabledDays.isEmpty()) true else alarmEnabledDays.contains(dayOfWeek)
     }
 
     fun getAlarmTimeForDay(dayOfWeek: Int): Pair<Int, Int> {

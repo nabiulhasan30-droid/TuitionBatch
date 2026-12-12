@@ -83,11 +83,20 @@ fun AddEditBatchDialog(
 
     var selectedColor by remember { mutableStateOf(initialBatch?.colorHex ?: "#1E40AF") }
 
-    // Manual Alarm & Custom Tone states
-    var alarmEnabled by remember { mutableStateOf(initialBatch?.alarmEnabled ?: true) }
+    // Manual Alarm & Custom Tone states (OFF by default)
+    var alarmEnabled by remember { mutableStateOf(initialBatch?.alarmEnabled ?: false) }
     var alarmOffsetMinutes by remember { mutableIntStateOf(initialBatch?.alarmOffsetMinutes ?: 15) }
     var alarmToneUri by remember { mutableStateOf(initialBatch?.alarmToneUri ?: "") }
     var alarmToneTitle by remember { mutableStateOf(initialBatch?.alarmToneTitle ?: "Default Alarm") }
+    var alarmEnabledDays by remember {
+        mutableStateOf(
+            if (initialBatch != null && initialBatch.alarmEnabled) {
+                initialBatch.alarmEnabledDays.ifEmpty { initialBatch.daysOfWeek }
+            } else {
+                emptyList()
+            }
+        )
+    }
     var useCustomDayAlarms by remember {
         mutableStateOf(initialBatch?.dayAlarmTimes?.isNotEmpty() == true)
     }
@@ -571,7 +580,12 @@ fun AddEditBatchDialog(
                             }
                             Switch(
                                 checked = alarmEnabled,
-                                onCheckedChange = { alarmEnabled = it }
+                                onCheckedChange = { enabled ->
+                                    alarmEnabled = enabled
+                                    if (enabled && alarmEnabledDays.isEmpty()) {
+                                        alarmEnabledDays = selectedDays
+                                    }
+                                }
                             )
                         }
 
@@ -612,53 +626,20 @@ fun AddEditBatchDialog(
                                     shape = RoundedCornerShape(10.dp)
                                 )
 
-                                // Custom Alarm Time Per Day Toggle
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.SpaceBetween
-                                ) {
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            text = "Custom alarm time per day",
-                                            style = MaterialTheme.typography.labelLarge,
-                                            fontWeight = FontWeight.Bold
-                                        )
-                                        Text(
-                                            text = "Set different exact alarm times for each day",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                                        )
-                                    }
-                                    Switch(
-                                        checked = useCustomDayAlarms,
-                                        onCheckedChange = { enabled ->
-                                            useCustomDayAlarms = enabled
-                                            if (enabled) {
-                                                val updated = perDayAlarmTimes.toMutableMap()
-                                                selectedDays.forEach { day ->
-                                                    if (!updated.containsKey(day)) {
-                                                        val (cH, cM) = if (useCustomDayTimes) {
-                                                            perDayTimes[day] ?: Pair(defaultHour, defaultMinute)
-                                                        } else {
-                                                            Pair(defaultHour, defaultMinute)
-                                                        }
-                                                        val totalMins = ((cH * 60 + cM - alarmOffsetMinutes) % 1440 + 1440) % 1440
-                                                        updated[day] = Pair(totalMins / 60, totalMins % 60)
-                                                    }
-                                                }
-                                                perDayAlarmTimes = updated
-                                            }
-                                        }
-                                    )
-                                }
+                                // Per-Day Alarm Enable/Disable & Custom Time
+                                Text(
+                                    text = "Per-Day Alarm Schedule (ON/OFF & Time):",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold
+                                )
 
-                                AnimatedVisibility(visible = useCustomDayAlarms && selectedDays.isNotEmpty()) {
+                                if (selectedDays.isNotEmpty()) {
                                     Column(
                                         modifier = Modifier.fillMaxWidth(),
                                         verticalArrangement = Arrangement.spacedBy(6.dp)
                                     ) {
                                         daysList.filter { selectedDays.contains(it.first) }.forEach { (dayId, dayLabel) ->
+                                            val isDayAlarmOn = alarmEnabledDays.contains(dayId)
                                             val defaultAlarmForDay = run {
                                                 val (cH, cM) = if (useCustomDayTimes) {
                                                     perDayTimes[dayId] ?: Pair(defaultHour, defaultMinute)
@@ -670,35 +651,76 @@ fun AddEditBatchDialog(
                                             }
                                             val (aH, aM) = perDayAlarmTimes[dayId] ?: defaultAlarmForDay
                                             Surface(
-                                                onClick = { alarmPickerTargetDay = dayId },
                                                 shape = RoundedCornerShape(10.dp),
                                                 color = MaterialTheme.colorScheme.surface,
-                                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary.copy(alpha = 0.35f)),
+                                                border = BorderStroke(
+                                                    1.dp,
+                                                    if (isDayAlarmOn) MaterialTheme.colorScheme.tertiary.copy(alpha = 0.45f)
+                                                    else MaterialTheme.colorScheme.outlineVariant
+                                                ),
                                                 modifier = Modifier.fillMaxWidth()
                                             ) {
                                                 Row(
-                                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
+                                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                                                     verticalAlignment = Alignment.CenterVertically,
                                                     horizontalArrangement = Arrangement.SpaceBetween
                                                 ) {
-                                                    Text(
-                                                        text = "$dayLabel Alarm",
-                                                        fontWeight = FontWeight.Bold,
-                                                        fontSize = 13.sp
-                                                    )
                                                     Row(verticalAlignment = Alignment.CenterVertically) {
-                                                        Text(
-                                                            text = AlarmScheduler.formatTime(aH, aM),
-                                                            fontWeight = FontWeight.ExtraBold,
-                                                            fontSize = 13.sp,
-                                                            color = MaterialTheme.colorScheme.tertiary
+                                                        Switch(
+                                                            checked = isDayAlarmOn,
+                                                            onCheckedChange = { on ->
+                                                                alarmEnabledDays = if (on) {
+                                                                    alarmEnabledDays + dayId
+                                                                } else {
+                                                                    alarmEnabledDays - dayId
+                                                                }
+                                                            }
                                                         )
-                                                        Spacer(modifier = Modifier.width(6.dp))
-                                                        Icon(
-                                                            Icons.Default.Edit,
-                                                            contentDescription = "Edit $dayLabel alarm",
-                                                            tint = MaterialTheme.colorScheme.tertiary,
-                                                            modifier = Modifier.size(15.dp)
+                                                        Spacer(modifier = Modifier.width(8.dp))
+                                                        Text(
+                                                            text = dayLabel,
+                                                            fontWeight = FontWeight.Bold,
+                                                            fontSize = 13.sp,
+                                                            color = if (isDayAlarmOn) MaterialTheme.colorScheme.onSurface
+                                                            else MaterialTheme.colorScheme.onSurfaceVariant
+                                                        )
+                                                    }
+
+                                                    if (isDayAlarmOn) {
+                                                        Surface(
+                                                            onClick = {
+                                                                useCustomDayAlarms = true
+                                                                alarmPickerTargetDay = dayId
+                                                            },
+                                                            shape = RoundedCornerShape(8.dp),
+                                                            color = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.14f)
+                                                        ) {
+                                                            Row(
+                                                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                                                verticalAlignment = Alignment.CenterVertically
+                                                            ) {
+                                                                Text(
+                                                                    text = AlarmScheduler.formatTime(aH, aM),
+                                                                    fontWeight = FontWeight.ExtraBold,
+                                                                    fontSize = 12.5.sp,
+                                                                    color = MaterialTheme.colorScheme.tertiary
+                                                                )
+                                                                Spacer(modifier = Modifier.width(5.dp))
+                                                                Icon(
+                                                                    Icons.Default.Edit,
+                                                                    contentDescription = "Edit $dayLabel alarm",
+                                                                    tint = MaterialTheme.colorScheme.tertiary,
+                                                                    modifier = Modifier.size(14.dp)
+                                                                )
+                                                            }
+                                                        }
+                                                    } else {
+                                                        Text(
+                                                            text = "OFF",
+                                                            fontSize = 11.sp,
+                                                            fontWeight = FontWeight.Bold,
+                                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                            modifier = Modifier.padding(end = 6.dp)
                                                         )
                                                     }
                                                 }
@@ -974,6 +996,8 @@ fun AddEditBatchDialog(
                             } else {
                                 emptyMap()
                             }
+                            val finalAlarmEnabledDays = alarmEnabledDays.filter { selectedDays.contains(it) }
+                            val finalAlarmEnabled = alarmEnabled && finalAlarmEnabledDays.isNotEmpty()
                             val batch = (initialBatch ?: BatchEntity(
                                 name = name.trim(),
                                 subject = subject.trim(),
@@ -986,11 +1010,12 @@ fun AddEditBatchDialog(
                                 location = location.trim(),
                                 colorHex = selectedColor,
                                 dayTimes = finalDayTimes,
-                                alarmEnabled = alarmEnabled,
+                                alarmEnabled = finalAlarmEnabled,
                                 alarmOffsetMinutes = alarmOffsetMinutes,
                                 alarmToneUri = alarmToneUri,
                                 alarmToneTitle = alarmToneTitle,
-                                dayAlarmTimes = finalDayAlarmTimes
+                                dayAlarmTimes = finalDayAlarmTimes,
+                                alarmEnabledDays = finalAlarmEnabledDays
                             )).copy(
                                 name = name.trim(),
                                 subject = subject.trim(),
@@ -1003,11 +1028,12 @@ fun AddEditBatchDialog(
                                 location = location.trim(),
                                 colorHex = selectedColor,
                                 dayTimes = finalDayTimes,
-                                alarmEnabled = alarmEnabled,
+                                alarmEnabled = finalAlarmEnabled,
                                 alarmOffsetMinutes = alarmOffsetMinutes,
                                 alarmToneUri = alarmToneUri,
                                 alarmToneTitle = alarmToneTitle,
-                                dayAlarmTimes = finalDayAlarmTimes
+                                dayAlarmTimes = finalDayAlarmTimes,
+                                alarmEnabledDays = finalAlarmEnabledDays
                             )
                             if (onSaveWithContacts != null) {
                                 onSaveWithContacts(batch, contactEntries.toList(), removedStudentIds.toList())

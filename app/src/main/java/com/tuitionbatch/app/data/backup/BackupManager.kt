@@ -90,6 +90,7 @@ object BackupManager {
                             put(day.toString(), "${hm.first}:${hm.second}")
                         }
                     })
+                    put("alarmEnabledDays", JSONArray(b.alarmEnabledDays))
                     put("dayTimes", JSONObject().apply {
                         b.dayTimes.forEach { (day, hm) ->
                             put(day.toString(), "${hm.first}:${hm.second}")
@@ -282,6 +283,12 @@ object BackupManager {
                     }
                 }
             }
+            val alarmDaysArr = o.optJSONArray("alarmEnabledDays")
+            val alarmEnabledDays = if (alarmDaysArr != null) {
+                List(alarmDaysArr.length()) { j -> alarmDaysArr.getInt(j) }
+            } else {
+                emptyList()
+            }
             BatchEntity(
                 id = o.getLong("id"),
                 name = o.getString("name"),
@@ -301,7 +308,8 @@ object BackupManager {
                 alarmOffsetMinutes = o.optInt("alarmOffsetMinutes", 15),
                 alarmToneUri = o.optString("alarmToneUri", ""),
                 alarmToneTitle = o.optString("alarmToneTitle", "Default Alarm"),
-                dayAlarmTimes = dayAlarmTimes
+                dayAlarmTimes = dayAlarmTimes,
+                alarmEnabledDays = alarmEnabledDays
             )
         }
     }

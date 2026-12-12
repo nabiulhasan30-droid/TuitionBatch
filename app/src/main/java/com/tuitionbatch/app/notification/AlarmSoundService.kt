@@ -3,8 +3,10 @@ package com.tuitionbatch.app.notification
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.media.RingtoneManager
@@ -17,8 +19,12 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
 import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
 import com.tuitionbatch.app.MainActivity
 import com.tuitionbatch.app.R
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class AlarmSoundService : Service() {
 
@@ -27,33 +33,95 @@ class AlarmSoundService : Service() {
     private val autoStopHandler = Handler(Looper.getMainLooper())
     private val autoStopRunnable = Runnable { stopSelf() }
 
+    private var currentBatchId: Long = -1L
+    private var currentBatchName: String = "Tuition Batch"
+    private var currentSubject: String = "Class"
+    private var currentTimeStr: String = ""
+    private var currentLocation: String = ""
+    private var currentToneUri: String = ""
+    private var startedAtMillis: Long = 0L
+    private var isHardwareReceiverRegistered = false
+
+    private val hardwareButtonReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            val action = intent?.action ?: return
+            when (action) {
+                Intent.ACTION_SCREEN_OFF -> {
+                    // Power button pressed -> Snooze for 10 minutes
+                    performSnooze10Min()
+                }
+                "android.media.VOLUME_CHANGED_ACTION" -> {
+                    // Volume Up/Down pressed (ignore first 1.5s in case of audio focus init broadcast)
+                    if (System.currentTimeMillis() - startedAtMillis > 1500L) {
+                        performSnooze10Min()
+                    }
+                }
+            }
+        }
+    }
+
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (intent?.action == ACTION_STOP_ALARM) {
-            stopSelf()
-            return START_NOT_STICKY
+        when (intent?.action) {
+            ACTION_STOP_ALARM -> {
+                sendBroadcast(Intent(AlarmRingActivity.ACTION_CLOSE_ALARM_SCREEN).setPackage(packageName))
+                stopSelf()
+                return START_NOT_STICKY
+            }
+            ACTION_SNOOZE_ALARM -> {
+                readExtrasIfPresent(intent)
+                performSnooze10Min()
+                return START_NOT_STICKY
+            }
+            ACTION_CANCEL_SNOOZE -> {
+                val bid = intent.getLongExtra(EXTRA_BATCH_ID, -1L)
+                if (bid != -1L) {
+                    AlarmScheduler.cancelSnooze(this, bid)
+                    val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+                    nm.cancel(SNOOZE_NOTIF_BASE + bid.toInt())
+                }
+                return START_NOT_STICKY
+            }
         }
 
-        val batchId = intent?.getLongExtra(EXTRA_BATCH_ID, -1L) ?: -1L
-        val batchName = intent?.getStringExtra(EXTRA_BATCH_NAME) ?: "Tuition Batch"
-        val subject = intent?.getStringExtra(EXTRA_SUBJECT) ?: "Class"
-        val timeStr = intent?.getStringExtra(EXTRA_TIME_STR) ?: ""
-        val location = intent?.getStringExtra(EXTRA_LOCATION) ?: ""
+        readExtrasIfPresent(intent)
         val offsetMins = intent?.getIntExtra(EXTRA_OFFSET_MINS, 15) ?: 15
-        val toneUriStr = intent?.getStringExtra(EXTRA_TONE_URI).orEmpty()
+        startedAtMillis = System.currentTimeMillis()
 
         NotificationHelper.createNotificationChannel(this)
+        registerHardwareButtons()
 
-        val openAppIntent = Intent(this, MainActivity::class.java).apply {
+        val ringActivityIntent = Intent(this, AlarmRingActivity::class.java).apply {
             this.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            putExtra("EXTRA_BATCH_ID", batchId)
-            putExtra("EXTRA_STOP_ALARM", true)
+            putExtra(EXTRA_BATCH_ID, currentBatchId)
+            putExtra(EXTRA_BATCH_NAME, currentBatchName)
+            putExtra(EXTRA_SUBJECT, currentSubject)
+            putExtra(EXTRA_TIME_STR, currentTimeStr)
+            putExtra(EXTRA_LOCATION, currentLocation)
+            putExtra(EXTRA_OFFSET_MINS, offsetMins)
+            putExtra(EXTRA_TONE_URI, currentToneUri)
         }
-        val openPendingIntent = PendingIntent.getActivity(
+        val fullScreenPendingIntent = PendingIntent.getActivity(
             this,
-            (batchId.toInt() + 10000),
-            openAppIntent,
+            (currentBatchId.toInt() + 10000),
+            ringActivityIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val snoozeIntent = Intent(this, AlarmSoundService::class.java).apply {
+            action = ACTION_SNOOZE_ALARM
+            putExtra(EXTRA_BATCH_ID, currentBatchId)
+            putExtra(EXTRA_BATCH_NAME, currentBatchName)
+            putExtra(EXTRA_SUBJECT, currentSubject)
+            putExtra(EXTRA_TIME_STR, currentTimeStr)
+            putExtra(EXTRA_LOCATION, currentLocation)
+            putExtra(EXTRA_TONE_URI, currentToneUri)
+        }
+        val snoozePendingIntent = PendingIntent.getService(
+            this,
+            9902,
+            snoozeIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
@@ -70,14 +138,15 @@ class AlarmSoundService : Service() {
         val timingText = if (offsetMins <= 0) "Class starts now!" else "Starts in $offsetMins minutes"
         val notification = NotificationCompat.Builder(this, NotificationHelper.ALARM_CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle("⏰ Alarm: $batchName")
-            .setContentText("$timingText • $timeStr • $location")
+            .setContentTitle("⏰ Alarm: $currentBatchName")
+            .setContentText("$timingText • Vol/Power = Snooze 10m")
             .setStyle(
                 NotificationCompat.BigTextStyle().bigText(
-                    "⏰ $batchName ($subject)\n" +
+                    "⏰ $currentBatchName ($currentSubject)\n" +
                             "$timingText\n" +
-                            "🕒 Time: $timeStr\n" +
-                            "📍 Location: $location"
+                            "🕒 Time: $currentTimeStr\n" +
+                            "📍 Location: $currentLocation\n" +
+                            "💡 Press Volume or Power button to Snooze 10 min"
                 )
             )
             .setPriority(NotificationCompat.PRIORITY_MAX)
@@ -85,20 +154,97 @@ class AlarmSoundService : Service() {
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
             .setOngoing(true)
             .setAutoCancel(false)
-            .setContentIntent(openPendingIntent)
-            .setFullScreenIntent(openPendingIntent, true)
-            .addAction(R.drawable.ic_notification, "Stop Alarm", stopPendingIntent)
+            .setContentIntent(fullScreenPendingIntent)
+            .setFullScreenIntent(fullScreenPendingIntent, true)
+            .addAction(R.drawable.ic_notification, "Snooze 10m", snoozePendingIntent)
+            .addAction(R.drawable.ic_notification, "Dismiss", stopPendingIntent)
             .build()
 
         startForeground(FOREGROUND_ID, notification)
 
-        startAlarmSound(toneUriStr)
+        try {
+            startActivity(ringActivityIntent)
+        } catch (_: Exception) {
+        }
+
+        startAlarmSound(currentToneUri)
         startVibration()
 
         autoStopHandler.removeCallbacks(autoStopRunnable)
         autoStopHandler.postDelayed(autoStopRunnable, 60_000L)
 
         return START_NOT_STICKY
+    }
+
+    private fun readExtrasIfPresent(intent: Intent?) {
+        if (intent == null) return
+        if (intent.hasExtra(EXTRA_BATCH_ID)) currentBatchId = intent.getLongExtra(EXTRA_BATCH_ID, -1L)
+        intent.getStringExtra(EXTRA_BATCH_NAME)?.let { currentBatchName = it }
+        intent.getStringExtra(EXTRA_SUBJECT)?.let { currentSubject = it }
+        intent.getStringExtra(EXTRA_TIME_STR)?.let { currentTimeStr = it }
+        intent.getStringExtra(EXTRA_LOCATION)?.let { currentLocation = it }
+        intent.getStringExtra(EXTRA_TONE_URI)?.let { currentToneUri = it }
+    }
+
+    private fun registerHardwareButtons() {
+        if (isHardwareReceiverRegistered) return
+        val filter = IntentFilter().apply {
+            addAction(Intent.ACTION_SCREEN_OFF)
+            addAction("android.media.VOLUME_CHANGED_ACTION")
+        }
+        ContextCompat.registerReceiver(
+            this,
+            hardwareButtonReceiver,
+            filter,
+            ContextCompat.RECEIVER_EXPORTED
+        )
+        isHardwareReceiverRegistered = true
+    }
+
+    private fun performSnooze10Min() {
+        val nextMillis = AlarmScheduler.scheduleSnooze10Min(
+            context = this,
+            batchId = currentBatchId,
+            batchName = currentBatchName,
+            subject = currentSubject,
+            timeStr = currentTimeStr,
+            location = currentLocation,
+            toneUri = currentToneUri
+        )
+
+        val nextTimeLabel = SimpleDateFormat("hh:mm a", Locale.ENGLISH).format(Date(nextMillis))
+        val cancelIntent = Intent(this, AlarmSoundService::class.java).apply {
+            action = ACTION_CANCEL_SNOOZE
+            putExtra(EXTRA_BATCH_ID, currentBatchId)
+        }
+        val cancelPendingIntent = PendingIntent.getService(
+            this,
+            currentBatchId.toInt() + 25000,
+            cancelIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val openPendingIntent = PendingIntent.getActivity(
+            this,
+            currentBatchId.toInt() + 26000,
+            Intent(this, MainActivity::class.java).apply { putExtra("EXTRA_BATCH_ID", currentBatchId) },
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val snoozeNotif = NotificationCompat.Builder(this, NotificationHelper.ALARM_CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle("😴 Snoozed 10 min: $currentBatchName")
+            .setContentText("Will ring again at $nextTimeLabel")
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setAutoCancel(true)
+            .setContentIntent(openPendingIntent)
+            .addAction(R.drawable.ic_notification, "Cancel Snooze", cancelPendingIntent)
+            .build()
+
+        val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        nm.notify(SNOOZE_NOTIF_BASE + currentBatchId.toInt(), snoozeNotif)
+
+        sendBroadcast(Intent(AlarmRingActivity.ACTION_CLOSE_ALARM_SCREEN).setPackage(packageName))
+        stopSelf()
     }
 
     private fun startAlarmSound(toneUriStr: String) {
@@ -175,6 +321,13 @@ class AlarmSoundService : Service() {
 
     override fun onDestroy() {
         autoStopHandler.removeCallbacks(autoStopRunnable)
+        if (isHardwareReceiverRegistered) {
+            try {
+                unregisterReceiver(hardwareButtonReceiver)
+            } catch (_: Exception) {
+            }
+            isHardwareReceiverRegistered = false
+        }
         stopMediaPlayer()
         try {
             vibrator?.cancel()
@@ -188,6 +341,8 @@ class AlarmSoundService : Service() {
     companion object {
         const val ACTION_START_ALARM = "com.tuitionbatch.app.ACTION_START_ALARM"
         const val ACTION_STOP_ALARM = "com.tuitionbatch.app.ACTION_STOP_ALARM"
+        const val ACTION_SNOOZE_ALARM = "com.tuitionbatch.app.ACTION_SNOOZE_ALARM"
+        const val ACTION_CANCEL_SNOOZE = "com.tuitionbatch.app.ACTION_CANCEL_SNOOZE"
         const val EXTRA_BATCH_ID = "EXTRA_BATCH_ID"
         const val EXTRA_BATCH_NAME = "EXTRA_BATCH_NAME"
         const val EXTRA_SUBJECT = "EXTRA_SUBJECT"
@@ -197,6 +352,7 @@ class AlarmSoundService : Service() {
         const val EXTRA_TONE_URI = "EXTRA_TONE_URI"
 
         private const val FOREGROUND_ID = 7788
+        private const val SNOOZE_NOTIF_BASE = 8800
         private const val ALARM_PREFS = "tuition_alarm_prefs"
         private const val KEY_DEFAULT_TONE_URI = "default_alarm_tone_uri"
         private const val KEY_DEFAULT_TONE_TITLE = "default_alarm_tone_title"

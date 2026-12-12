@@ -137,7 +137,7 @@ object AlarmScheduler {
                 add(Calendar.DAY_OF_YEAR, dayOffset)
             }
             val dayOfWeek = baseCal.get(Calendar.DAY_OF_WEEK)
-            if (batch.daysOfWeek.contains(dayOfWeek)) {
+            if (batch.daysOfWeek.contains(dayOfWeek) && batch.isAlarmActiveForDay(dayOfWeek)) {
                 val alarmCal = if (batch.dayAlarmTimes.containsKey(dayOfWeek)) {
                     val (aH, aM) = batch.dayAlarmTimes[dayOfWeek]!!
                     (baseCal.clone() as Calendar).apply {
@@ -178,6 +178,66 @@ object AlarmScheduler {
             else -> ""
         }
         return "$dayName, ${formatTime(alarmCal.get(Calendar.HOUR_OF_DAY), alarmCal.get(Calendar.MINUTE))}"
+    }
+
+    fun scheduleSnooze10Min(
+        context: Context,
+        batchId: Long,
+        batchName: String,
+        subject: String,
+        timeStr: String,
+        location: String,
+        toneUri: String
+    ): Long {
+        val snoozeTriggerMillis = System.currentTimeMillis() + 10 * 60_000L
+        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+
+        val intent = Intent(context, TuitionReminderReceiver::class.java).apply {
+            putExtra(TuitionReminderReceiver.EXTRA_BATCH_ID, batchId)
+            putExtra(TuitionReminderReceiver.EXTRA_BATCH_NAME, batchName)
+            putExtra(TuitionReminderReceiver.EXTRA_SUBJECT, subject)
+            putExtra(TuitionReminderReceiver.EXTRA_TIME_STR, timeStr)
+            putExtra(TuitionReminderReceiver.EXTRA_LOCATION, location)
+            putExtra(TuitionReminderReceiver.EXTRA_OFFSET_MINS, 0)
+            putExtra(TuitionReminderReceiver.EXTRA_ALARM_TONE_URI, toneUri)
+        }
+
+        val requestCode = batchId.toInt() + 20000
+        val pendingIntent = PendingIntent.getBroadcast(
+            context,
+            requestCode,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val showIntent = PendingIntent.getActivity(
+            context,
+            requestCode + 1,
+            Intent(context, MainActivity::class.java).apply { putExtra("EXTRA_BATCH_ID", batchId) },
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        try {
+            alarmManager.setAlarmClock(AlarmManager.AlarmClockInfo(snoozeTriggerMillis, showIntent), pendingIntent)
+        } catch (_: SecurityException) {
+            try {
+                alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, snoozeTriggerMillis, pendingIntent)
+            } catch (_: SecurityException) {
+                alarmManager.set(AlarmManager.RTC_WAKEUP, snoozeTriggerMillis, pendingIntent)
+            }
+        }
+        return snoozeTriggerMillis
+    }
+
+    fun cancelSnooze(context: Context, batchId: Long) {
+        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val intent = Intent(context, TuitionReminderReceiver::class.java)
+        val pendingIntent = PendingIntent.getBroadcast(
+            context,
+            batchId.toInt() + 20000,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        alarmManager.cancel(pendingIntent)
     }
 
     fun calculateNextClassTime(daysOfWeek: List<Int>, hour: Int, minute: Int): Calendar? {
